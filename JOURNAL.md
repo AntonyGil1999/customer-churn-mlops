@@ -14,7 +14,7 @@ Suivi du TP MLOps : ce qui a été fait, les décisions prises et leur justifica
 
 | Section du TP | État |
 |---|---|
-| III. Installation MLflow / Optuna | ✅ Fait (les deux) |
+| III. Installation MLflow / Optuna | ✅ Fait (les deux, versions identiques vérifiées) |
 | 1.1 Création du dépôt (README, requirements, .gitignore, collaboratrice) | ✅ Fait |
 | 1.2 Organisation : une branche par modèle | ✅ Fait |
 | 1.3.a Cloner le dépôt | ✅ Fait (les deux) |
@@ -44,6 +44,7 @@ Suivi du TP MLOps : ce qui a été fait, les décisions prises et leur justifica
 - Versions des dépendances fixées dans `requirements.txt`.
 - Vérification croisée (Windows / macOS) : même découpage 4225 / 1409 / 1409, 30 features, 26,5 % de churn dans chaque ensemble.
 - Branche `feat/optuna-logistic-regression` créée et poussée sur GitHub.
+- Environnements comparés : versions identiques chez les deux membres (Python 3.12.16, mlflow 3.18.0, optuna 5.1.0, scikit-learn 1.9.1, pandas 3.1.1, numpy 2.5.5, matplotlib 3.11.2, seaborn 0.13.2, jupyter 1.1.1).
 
 ---
 

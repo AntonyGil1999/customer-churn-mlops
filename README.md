@@ -6,8 +6,8 @@ Projet réalisé en binôme dans le cadre du cours *Gestion de projet IA* (Ingé
 
 | Étudiant | Modèle | Branche |
 |---|---|---|
-| Étudiant A | Random Forest | `feat/optuna-random-forest` |
-| Étudiant B | Logistic Regression | `feat/optuna-logistic-regression` |
+| Étudiant A — [@yunqiii](https://github.com/yunqiii) | Random Forest | `feat/optuna-random-forest` |
+| Étudiant B — [@AntonyGil1999](https://github.com/AntonyGil1999) | Logistic Regression | `feat/optuna-logistic-regression` |
 
 ## Structure du dépôt
 

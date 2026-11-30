@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+
+# Environnements virtuels
+.venv/
+venv/
+env/
+
+# MLflow (runs, artefacts et base locale)
+mlruns/
+mlartifacts/
+mlflow.db
+*.db
+
+# Optuna
+*.sqlite3
+
+# Données (le dataset Kaggle se télécharge, il n'est pas versionné)
+data/*
+!data/.gitkeep
+
+# Sorties générées (figures, modèles)
+outputs/
+*.pkl
+*.joblib
+
+# Documents du cours
+*.pdf
+
+# IDE / OS
+.vscode/
+.idea/
+.spyproject/
+.DS_Store
+Thumbs.db

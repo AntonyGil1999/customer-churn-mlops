@@ -32,6 +32,16 @@ pip install -r requirements.txt
 
 Télécharger `WA_Fn-UseC_-Telco-Customer-Churn.csv` depuis [Kaggle](https://www.kaggle.com/datasets/blastchar/telco-customer-churn) et le placer dans `data/`.
 
+Le prétraitement est commun aux deux membres du binôme : [src/data_prep.py](src/data_prep.py) (nettoyage, one-hot, normalisation, découpage stratifié 60/20/20 avec `random_state=42`).
+
+```python
+from data_prep import get_datasets, get_final_datasets
+X_train, X_val, X_test, y_train, y_val, y_test = get_datasets()          # optimisation Optuna
+X_train_full, X_test, y_train_full, y_test = get_final_datasets()        # évaluation finale
+```
+
+Vérification : `python src/data_prep.py` affiche la taille des trois ensembles.
+
 ## Serveur MLflow
 
 ```bash

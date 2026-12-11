@@ -63,6 +63,7 @@ Git enregistre l'historique du projet sous forme de **commits** (des « photos �
 | `git commit -m "message"` | Crée un commit avec les fichiers préparés. Le message dit **ce qui a changé et pourquoi**. |
 | `git log --oneline` | Affiche l'historique des commits, un par ligne. |
 | `git diff` | Montre les modifications pas encore préparées. |
+| `git mv <ancien> <nouveau>` | Renomme (ou déplace) un fichier **et** prépare ce changement pour le commit ; Git garde l'historique du fichier. Préférer à un renommage dans l'explorateur. |
 
 **`.gitignore`** : liste des fichiers que Git doit ignorer (données, runs MLflow, PDF…). Ils n'apparaissent plus dans `git status`.
 
@@ -83,6 +84,14 @@ chacun travaille sur sa branche sans gêner l'autre, puis on fusionne.
 
 **Fast-forward** : quand on fait `git merge main` et que notre branche n'a aucun commit à elle,
 Git avance simplement la branche au niveau de `main` (aucun conflit possible).
+
+**Commit de fusion** : si notre branche a déjà ses propres commits, `git merge main` crée un commit
+supplémentaire (« Merge … ») qui réunit les deux historiques.
+
+**Conflit** : quand deux branches modifient le même endroit d'un même fichier (ou créent chacune
+un fichier au **même chemin**), Git ne sait pas choisir et demande de trancher à la main.
+Pour l'éviter : ne pas travailler à deux sur le même fichier, et donner des noms distincts
+aux fichiers personnels (ex. `eda.ipynb` / `eda_logistic_regression.ipynb`).
 
 ## 6. Git — travailler avec GitHub (dépôt distant)
 

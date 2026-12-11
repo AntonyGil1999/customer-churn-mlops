@@ -24,7 +24,7 @@ Suivi du TP MLOps : ce qui a été fait, les décisions prises et leur justifica
 | 2. Préparation des données — prétraitement commun | ✅ Fait (`src/data_prep.py`) |
 | 2. Préparation des données — analyse exploratoire (train uniquement) | ✅ A (`notebooks/eda.ipynb`) · ✅ B (`notebooks/eda_logistic_regression.ipynb`) |
 | 3. Configuration MLflow dans le code | ✅ A · ✅ B |
-| 4. Optimisation Optuna (30 trials, parent/child runs) | ✅ A (script écrit) · ✅ B (script complet, à lancer sur le serveur) |
+| 4. Optimisation Optuna (30 trials, parent/child runs) | ✅ A (script écrit) · ✅ B (étude lancée sur le serveur : 31 runs, F1 0,6314) |
 | 5. Analyse et comparaison dans MLflow | ⬜ |
 | 6. Modèle final : réentraînement, test, Model Registry | ⬜ |
 | 7. README final (serveur MLflow + reproduction) | ⬜ |
@@ -58,6 +58,13 @@ Suivi du TP MLOps : ce qui a été fait, les décisions prises et leur justifica
 - B : script, **étape 2** : un **run enfant** MLflow par essai (`nested=True`, `trial_<numéro>`, tags `model_type` / `student`) avec `log_params` (dont `penalty=l2`), `log_metrics` (5 métriques), `mlflow.sklearn.log_model(name="model", input_example=...)`, et `roc_curve.png` / `confusion_matrix.png` en artéfacts (`log_artifact`). `run_id` et `model_uri` stockés dans l'essai Optuna (`user_attrs`). Testé dans une base MLflow temporaire : 3 runs enfants rattachés au parent, tout est enregistré, modèle rechargé avec succès.
 - B : script, **étape 3** : fonction `run_study` = **run parent** `study_LogisticRegression` (section 4.3) contenant la study Optuna (`maximize`, 30 trials, `TPESampler(seed=42)`). Le parent enregistre `n_trials`, les meilleurs hyperparamètres (`best_*`), `best_f1_score`, le tag `best_child_run_id`, `trials.csv` et `f1_by_trial.png` (F1 de chaque essai + meilleur F1 jusque-là), comme le script de A. Testé dans une base temporaire : 1 parent + 30 enfants rattachés, meilleur essai `trial_21` (F1 = 0,6314), environ 3 min.
 - B : analyse exploratoire refaite **sur le train uniquement**, dans l'ordre de la section 2 du TP : structure du fichier → découpage → valeurs manquantes → cible → variables numériques → variables catégorielles → encodage, normalisation et vérification. Questions-réponses et conclusions rédigées sur le train (4 225 clients).
+
+### 2026-12-12 — Étude Logistic Regression sur le serveur MLflow (B)
+
+- B : `python src/optuna_logistic_regression.py` lancé une fois sur le serveur `http://127.0.0.1:5000`. Expérience `Telco_Customer_Churn_Optuna` : **31 runs** (1 parent `study_LogisticRegression` + 30 enfants `trial_0` à `trial_29`).
+- Meilleur essai : **`trial_21`, F1 de validation = 0,6314** (`C` ≈ 0,0175, `lbfgs`, `balanced`), identique aux tests précédents → reproductibilité confirmée (graines fixes).
+- Lecture des 30 essais : `class_weight="balanced"` donne systématiquement un meilleur F1 (≈ 0,62–0,63) que `None` (0,29 à 0,59) ; sans pondération, un `C` très petit fait chuter le F1 (0,29 avec `C` ≈ 0,0014), car le modèle trop régularisé prédit presque toujours « pas de churn ». Le solveur a peu d'influence.
+- Durée totale 13 min au lieu d'environ 3 : quelques essais ont attendu environ 2 min chacun (délai de communication avec le serveur local), sans effet sur les résultats.
 
 ---
 
@@ -110,6 +117,7 @@ Suivi du TP MLOps : ce qui a été fait, les décisions prises et leur justifica
 
 - [ ] Ajouter dans `CONVENTIONS.md` les éléments du run parent introduits par A (`trials.csv`, `f1_by_trial.png`, `best_child_run_id`, `n_trials`) — déjà repris dans le script de B.
 - [x] B : script `src/optuna_logistic_regression.py`, même structure que celui de A.
-- [ ] B : lancer les 30 trials sur le serveur MLflow et faire les captures d'écran.
+- [x] B : lancer les 30 trials sur le serveur MLflow.
+- [ ] B : faire les captures d'écran pour le rapport (run parent, enfants, artéfacts).
 - [ ] Ouvrir les deux Pull Requests, revue croisée, fusion dans `main`.
 - [ ] Section 5 : exécuter les deux scripts sur une même machine et comparer dans MLflow.

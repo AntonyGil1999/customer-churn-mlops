@@ -135,7 +135,7 @@ git merge main             # intégrer les nouveautés de main
 |---|---|
 | `python src/data_prep.py` | Exécute le prétraitement commun et affiche la taille des ensembles train / validation / test (vérification). |
 | `jupyter notebook` | Ouvre Jupyter dans le navigateur pour travailler sur les notebooks (nécessite l'environnement `mlflow-env` activé, sinon erreur « `jupyter-notebook` not found »). |
-| `jupyter nbconvert --to notebook --execute --inplace notebooks/eda.ipynb` | Exécute toutes les cellules d'un notebook sans l'ouvrir et enregistre les résultats dans le fichier. |
+| `jupyter nbconvert --to notebook --execute --inplace notebooks/eda_logistic_regression.ipynb` | Exécute toutes les cellules d'un notebook sans l'ouvrir et enregistre les résultats dans le fichier. |
 
 **Notebook dans VS Code** (alternative à `jupyter notebook`, pas besoin de terminal) :
 1. Ouvrir le fichier `.ipynb` dans VS Code (extensions *Python* et *Jupyter* installées).

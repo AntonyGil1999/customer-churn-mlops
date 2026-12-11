@@ -23,8 +23,8 @@ Suivi du TP MLOps : ce qui a été fait, les décisions prises et leur justifica
 | 1.3.f–h Pull Request, revue de code, fusion | ⬜ |
 | 2. Préparation des données — prétraitement commun | ✅ Fait (`src/data_prep.py`) |
 | 2. Préparation des données — analyse exploratoire (train uniquement) | ✅ A (`notebooks/eda.ipynb`) · ✅ B (`notebooks/eda_logistic_regression.ipynb`) |
-| 3. Configuration MLflow dans le code | ✅ A · ⬜ B |
-| 4. Optimisation Optuna (30 trials, parent/child runs) | ✅ A (script écrit) · ⬜ B |
+| 3. Configuration MLflow dans le code | ✅ A · ✅ B |
+| 4. Optimisation Optuna (30 trials, parent/child runs) | ✅ A (script écrit) · 🟡 B (fonction objective faite, suivi MLflow à venir) |
 | 5. Analyse et comparaison dans MLflow | ⬜ |
 | 6. Modèle final : réentraînement, test, Model Registry | ⬜ |
 | 7. README final (serveur MLflow + reproduction) | ⬜ |
@@ -54,6 +54,7 @@ Suivi du TP MLOps : ce qui a été fait, les décisions prises et leur justifica
 ### 2026-12-11 — Analyse exploratoire (B)
 
 - B : notebook renommé en `notebooks/eda_logistic_regression.ipynb`, car les deux branches contenaient un fichier au même chemin `notebooks/eda.ipynb`. Fusion des deux branches simulée (`git merge-tree`) : aucun conflit.
+- B : script `src/optuna_logistic_regression.py`, **étape 1** : configuration MLflow (section 3) et fonction objective `objective_lr` (section 4.1) : `C` (0,001 à 100, échelle log), `solver`, `class_weight`, `max_iter=1000`, `random_state=42` ; entraînement sur le train, prédiction sur la validation, 5 métriques, renvoi du F1. Test hors MLflow : 30 essais en 1 s, aucun avertissement, résultats reproductibles (même F1 à chaque relance). Aperçu : meilleur F1 de validation 0,631 (`C` ≈ 0,018, `lbfgs`, `balanced`), pire 0,288.
 - B : analyse exploratoire refaite **sur le train uniquement**, dans l'ordre de la section 2 du TP : structure du fichier → découpage → valeurs manquantes → cible → variables numériques → variables catégorielles → encodage, normalisation et vérification. Questions-réponses et conclusions rédigées sur le train (4 225 clients).
 
 ---
@@ -98,6 +99,7 @@ Suivi du TP MLOps : ce qui a été fait, les décisions prises et leur justifica
 
 - **Conventions communes** fixées avant le début des scripts : voir [CONVENTIONS.md](CONVENTIONS.md) (noms des runs, métriques `accuracy` / `precision` / `recall` / `f1_score` / `roc_auc`, artefacts `roc_curve.png` / `confusion_matrix.png` / `model`, graines `seed=42`). Des noms identiques sont indispensables pour comparer les deux études dans MLflow.
 - **`penalty` n'est pas passé à `LogisticRegression`** : obsolète en scikit-learn 1.9 (L2 appliquée par défaut, même F1 vérifié), mais il reste enregistré dans MLflow pour documenter le choix demandé par le TP.
+- **`C` cherché sur une échelle logarithmique** (`log=True`) : l'intervalle 0,001 à 100 couvre 5 ordres de grandeur. Un tirage uniforme placerait presque tous les essais entre 10 et 100, et n'explorerait quasiment jamais les petites valeurs (forte régularisation).
 - **Comparaison** : chacun a son propre serveur MLflow local ; après fusion des deux PR, une seule personne exécutera les deux scripts pour réunir les deux études dans la même interface (résultats identiques grâce aux graines fixes).
 
 ---

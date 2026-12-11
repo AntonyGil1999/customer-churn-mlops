@@ -19,7 +19,12 @@ On en crée un par projet pour ne pas mélanger les versions entre projets.
 | `conda create -n mlflow-env python=3.12` | Crée un environnement nommé (`-n`) `mlflow-env` avec Python 3.12. |
 | `conda activate mlflow-env` | Active l'environnement : `python` et `pip` utilisent désormais celui-ci. Le nom apparaît entre parenthèses dans le terminal. |
 | `conda deactivate` | Revient à l'environnement précédent. |
-| `conda run -n mlflow-env <commande>` | Lance une commande dans l'environnement **sans l'activer** (utile dans un script). |
+| `conda run -n mlflow-env <commande>` | Lance une commande dans l'environnement **sans l'activer** (utile dans un script). Ajouter `--no-capture-output` pour voir les messages en direct (ex. serveur MLflow). |
+| `conda init powershell` | Configure conda pour PowerShell (une seule fois, puis fermer et rouvrir le terminal). Nécessaire si `conda activate` affiche `CondaError: Run 'conda init' before 'conda activate'`. |
+| `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` | (PowerShell) Autorise l'exécution des scripts pour son compte, si PowerShell bloque le script de conda au démarrage. |
+
+**Erreur « `mlflow` n'est pas reconnu »** : l'environnement n'est pas activé, donc le terminal ne trouve pas MLflow
+(installé uniquement dans `mlflow-env`). Activer l'environnement, ou passer par `conda run -n mlflow-env …`.
 
 ## 2. Installer les paquets avec pip
 

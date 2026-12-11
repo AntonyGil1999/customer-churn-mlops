@@ -128,7 +128,55 @@ def objective_lr(trial):
     return metriques["f1_score"]
 
 
-# 4. EXÉCUTION
+# 4. RUN PARENT ET STUDY OPTUNA (section 4.3 du TP)
+def run_study(name, objective, n_trials=N_TRIALS):
+    """Run parent MLflow = la study Optuna ; chaque trial y crée un run enfant."""
+
+    with mlflow.start_run(run_name=name):
+        mlflow.set_tags(TAGS)
+        mlflow.log_param("n_trials", n_trials)
+
+        study = optuna.create_study(
+            study_name=name,
+            direction="maximize",                          # on maximise le F1-score
+            sampler=optuna.samplers.TPESampler(seed=SEED), # essais reproductibles
+        )
+        study.optimize(objective, n_trials=n_trials)
+
+        # Résumé de la study dans le run parent
+        best_params = {**study.best_params, "penalty": "l2", "max_iter": 1000, "random_state": SEED}
+        mlflow.log_params({f"best_{cle}": valeur for cle, valeur in best_params.items()})
+        mlflow.log_metric("best_f1_score", study.best_value)
+        mlflow.set_tag("best_child_run_id", study.best_trial.user_attrs["run_id"])
+
+        with TemporaryDirectory() as dossier:
+            dossier = Path(dossier)
+
+            # Tableau de tous les essais (hyperparamètres, F1, durée)
+            study.trials_dataframe().to_csv(dossier / "trials.csv", index=False)
+            mlflow.log_artifact(str(dossier / "trials.csv"))
+
+            # Évolution du F1-score au fil des essais (section 5.d du TP)
+            numeros = [trial.number for trial in study.trials]
+            valeurs = [trial.value for trial in study.trials]
+            meilleur_jusque_la = [max(valeurs[: i + 1]) for i in range(len(valeurs))]
+            fig, ax = plt.subplots()
+            ax.plot(numeros, valeurs, marker="o", label="F1 de l'essai")
+            ax.plot(numeros, meilleur_jusque_la, linestyle="--", label="Meilleur F1 jusque-là")
+            ax.set(xlabel="Trial", ylabel="F1-score de validation", title="Logistic Regression")
+            ax.legend()
+            fig.tight_layout()
+            fig.savefig(dossier / "f1_by_trial.png")
+            mlflow.log_artifact(str(dossier / "f1_by_trial.png"))
+            plt.close(fig)
+
+    print(f"\n{name}")
+    print(f"Meilleur F1 (validation) : {study.best_value:.4f} (trial {study.best_trial.number})")
+    print(f"Meilleurs hyperparamètres : {best_params}")
+    return study
+
+
+# 5. EXÉCUTION
 if __name__ == "__main__":
 
     X_train, X_val, X_test, y_train, y_val, y_test = get_datasets()
@@ -136,13 +184,4 @@ if __name__ == "__main__":
     mlflow.set_tracking_uri(uri=TRACKING_URI)
     mlflow.set_experiment(EXPERIMENT_NAME)
 
-    study = optuna.create_study(
-        study_name=STUDY_NAME,
-        direction="maximize",
-        sampler=optuna.samplers.TPESampler(seed=SEED),
-    )
-    study.optimize(objective_lr, n_trials=N_TRIALS)
-
-    print(f"\n{STUDY_NAME}")
-    print(f"Meilleur F1 (validation) : {study.best_value:.4f}")
-    print(f"Meilleurs hyperparamètres : {study.best_params}")
+    study = run_study(STUDY_NAME, objective_lr)

@@ -54,7 +54,8 @@ Suivi du TP MLOps : ce qui a été fait, les décisions prises et leur justifica
 
 ### 2026-12-11
 
-- B : notebook EDA renommé en `notebooks/eda_logistic_regression.ipynb` pour éviter le conflit avec celui de A (même chemin `notebooks/eda.ipynb` sur les deux branches).
+- B : notebook EDA renommé en `notebooks/eda_logistic_regression.ipynb` pour éviter le conflit avec celui de A (même chemin `notebooks/eda.ipynb` sur les deux branches). Fusion des deux branches simulée (`git merge-tree`) : aucun conflit.
+- B : relecture du notebook EDA. Il s'exécute sans erreur sous son nouveau nom. Les deux cellules « À commenter » restées en place ont été remplacées par la lecture des graphiques (variables numériques, variables catégorielles).
 
 ---
 

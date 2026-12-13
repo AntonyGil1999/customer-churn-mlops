@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 """TP MLOps - Random Forest."""
 
+import argparse
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -101,8 +102,18 @@ def run_study(name, objective, n_trials=30):
 
         with TemporaryDirectory() as dossier:
             dossier = Path(dossier)
-            study.trials_dataframe().to_csv(dossier / "trials.csv", index=False)
+            trials = study.trials_dataframe()
+            trials["n_trials"] = trials["number"] + 1
+            trials["best_f1_score"] = trials["value"].cummax()
+            trials["cumulative_duration_seconds"] = trials["duration"].dt.total_seconds().cumsum()
+            trials.to_csv(dossier / "trials.csv", index=False)
             mlflow.log_artifact(str(dossier / "trials.csv"))
+
+            budgets = sorted({n for n in [10, 20, 30, 50, 100, n_trials] if n <= n_trials})
+            comparaison = trials.loc[trials["n_trials"].isin(budgets),
+                                     ["n_trials", "best_f1_score", "cumulative_duration_seconds"]]
+            comparaison.to_csv(dossier / "trial_budgets.csv", index=False)
+            mlflow.log_artifact(str(dossier / "trial_budgets.csv"))
 
             fig, ax = plt.subplots()
             ax.plot([trial.number for trial in study.trials],
@@ -114,18 +125,39 @@ def run_study(name, objective, n_trials=30):
             mlflow.log_artifact(str(dossier / "f1_by_trial.png"))
             plt.close(fig)
 
+            fig, ax = plt.subplots()
+            ax.plot(trials["n_trials"], trials["best_f1_score"])
+            ax.set(xlabel="Nombre d'essais effectues", ylabel="Meilleur F1-score de validation",
+                   title="Gain obtenu en augmentant le budget Optuna")
+            fig.tight_layout()
+            fig.savefig(dossier / "best_f1_by_budget.png")
+            mlflow.log_artifact(str(dossier / "best_f1_by_budget.png"))
+            plt.close(fig)
+
     print(f"\n{name}")
     print(f"Best F1: {study.best_value:.4f}")
     print(f"Best params: {best_params}")
+    print(f"Meilleure configuration trouvee a l'essai {study.best_trial.number + 1}")
+    print("\nComparaison des budgets :")
+    print(comparaison.to_string(index=False))
     return study
 
 
 # 3. EXECUTION
 if __name__ == "__main__":
 
+    parser = argparse.ArgumentParser(description="Optimisation Random Forest avec Optuna et MLflow")
+    parser.add_argument("--n-trials", "--trials", type=int, default=30,
+                        help="Nombre d'essais Optuna (30 par defaut pour le TP)")
+    parser.add_argument("--tracking-uri", default="http://127.0.0.1:5000",
+                        help="Adresse du serveur MLflow (port 5000 par defaut)")
+    args = parser.parse_args()
+    if args.n_trials < 1:
+        parser.error("Le nombre d'essais doit etre au moins egal a 1.")
+
     X_train, X_val, X_test, y_train, y_val, y_test = get_datasets()
 
-    mlflow.set_tracking_uri(uri="http://127.0.0.1:5000")
+    mlflow.set_tracking_uri(uri=args.tracking_uri)
     mlflow.set_experiment("Telco_Customer_Churn_Optuna")
 
-    study = run_study("study_RandomForest", objective_rf)
+    study = run_study("study_RandomForest", objective_rf, n_trials=args.n_trials)

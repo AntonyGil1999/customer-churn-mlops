@@ -4,8 +4,8 @@
 dans la même interface MLflow (section 5 du TP). Un nom différent (`f1` au lieu de `f1_score`)
 crée une colonne différente dans MLflow et rend la comparaison impossible.
 
-| | Étudiant A — @yunqiii | Étudiant B — @AntonyGil1999 | Étudiant C — @MyriDi |
-|---|---|---|
+| | Étudiant A — @yunqiii | Étudiant B — @AntonyGil1999 | Étudiante C — @MyriDi |
+|---|---|---|---|
 | Modèle | Random Forest | Logistic Regression | XGBoost |
 | Script | `src/optuna_random_forest.py` | `src/optuna_logistic_regression.py` | `src/optuna_xgboost.py` |
 | Run parent MLflow | `study_RandomForest` | `study_LogisticRegression` | `study_XGBoost` |

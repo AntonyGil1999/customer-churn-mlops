@@ -8,6 +8,7 @@ Projet réalisé en binôme dans le cadre du cours *Gestion de projet IA* (Ingé
 |---|---|---|
 | Étudiant A — [@yunqiii](https://github.com/yunqiii) | Random Forest | `feat/optuna-random-forest` |
 | Étudiant B — [@AntonyGil1999](https://github.com/AntonyGil1999) | Logistic Regression | `feat/optuna-logistic-regression` |
+| Étudiant C — [@MyriDi](https://github.com/MyriDi) | XGBoost | `feat/optuna-xgboost` |
 
 ## Structure du dépôt
 

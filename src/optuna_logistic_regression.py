@@ -78,6 +78,15 @@ def enregistrer_graphiques(y_true, y_pred, y_proba):
 def objective_lr(trial):
     """Un essai Optuna = un run enfant MLflow : hyperparamètres -> modèle -> F1 de validation."""
 
+    # Les données sont chargées dans la partie EXÉCUTION (en bas du fichier).
+    # Si la fonction est importée depuis un autre fichier, elles doivent être fournies avant.
+    if X_train is None or X_val is None or y_train is None or y_val is None:
+        raise RuntimeError(
+            "Données non chargées : lancer le script directement "
+            "(python src/optuna_logistic_regression.py), ou affecter X_train, X_val, "
+            "y_train et y_val (par exemple avec get_datasets()) avant d'appeler objective_lr."
+        )
+
     # a. Hyperparamètres proposés par Optuna (intervalles de l'énoncé, section 4.1.2)
     params = {
         "C": trial.suggest_float("C", 0.001, 100, log=True),

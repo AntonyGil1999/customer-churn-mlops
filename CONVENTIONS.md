@@ -141,6 +141,7 @@ Chaque essai stocke aussi `run_id` et `model_uri` dans `trial.set_user_attr(...)
 |---|---|
 | Données | `get_final_datasets()` : réentraînement sur train + validation, évaluation sur test |
 | Run | `final_<model_type>` (ex. `final_LogisticRegression`) |
+| Tags | `model_type` et `student` : `RandomForest` / `A`, `LogisticRegression` / `B` |
 | Métriques de test | mêmes noms préfixés `test_` : `test_accuracy`, `test_precision`, `test_recall`, `test_f1_score`, `test_roc_auc` |
 | Tags | `model_type`, `student` (comme les autres runs) |
 | Nom dans le Model Registry | `telco_churn_best_model` |

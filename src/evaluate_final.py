@@ -63,7 +63,9 @@ def evaluate_selected(source_run, execute=False):
 
     X_train_full, X_test, y_train_full, y_test = get_final_datasets()
     with mlflow.start_run(run_name=f"final_{model_type}") as final_run:
-        mlflow.set_tags({"model_type": model_type, "phase": "final_test",
+        mlflow.set_tags({"model_type": model_type,
+                         "student": "A" if model_type == "RandomForest" else "B",
+                         "phase": "final_test",
                          "source_validation_run_id": source_run.info.run_id})
         mlflow.log_params(source_run.data.params)
         # Le module commun reajuste le scaler sur Train + Validation.

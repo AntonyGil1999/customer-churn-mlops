@@ -36,3 +36,6 @@ outputs/
 .spyproject/
 .DS_Store
 Thumbs.db
+
+# Captures conservees localement pour le rapport
+reports/random_forest/screenshots/

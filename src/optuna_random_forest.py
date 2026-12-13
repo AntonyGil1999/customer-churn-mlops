@@ -21,8 +21,13 @@ from sklearn.metrics import (
 from data_prep import get_datasets
 
 
+X_train = X_val = y_train = y_val = None
+
+
 # 1. RANDOM FOREST
 def objective_rf(trial):
+    if any(data is None for data in (X_train, X_val, y_train, y_val)):
+        raise RuntimeError("Initialiser X_train, X_val, y_train et y_val avec get_datasets() avant objective_rf().")
 
     params = {
         "n_estimators": trial.suggest_int("n_estimators", 50, 300),
@@ -135,9 +140,9 @@ def run_study(name, objective, n_trials=30):
             plt.close(fig)
 
     print(f"\n{name}")
-    print(f"Best F1: {study.best_value:.4f}")
-    print(f"Best params: {best_params}")
-    print(f"Meilleure configuration trouvee a l'essai {study.best_trial.number + 1}")
+    print(f"Meilleur F1 : {study.best_value:.4f}")
+    print(f"Meilleurs parametres : {best_params}")
+    print(f"Meilleure configuration : trial_{study.best_trial.number}")
     print("\nComparaison des budgets :")
     print(comparaison.to_string(index=False))
     return study

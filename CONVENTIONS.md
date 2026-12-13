@@ -120,12 +120,22 @@ Dans le **run parent**, après l'optimisation, enregistrer aussi :
 Les images sont créées avec matplotlib (`RocCurveDisplay`, `ConfusionMatrixDisplay` de scikit-learn),
 enregistrées dans un dossier temporaire, puis envoyées à MLflow ; fermer la figure (`plt.close()`) après chaque trial.
 
+### Artefacts complémentaires du run parent (optionnels)
+
+`trial_budgets.csv` et `best_f1_by_budget.png` décrivent le meilleur F1 atteint
+selon le budget d'essais. Ils sont produits par le script Random Forest, mais
+ne sont pas obligatoires pour les autres scripts. Leur absence dans l'étude
+Logistic Regression ne gêne pas la comparaison des métriques communes.
+Les deux graphiques exigés dans chaque run enfant restent `roc_curve.png`
+et `confusion_matrix.png`.
+
 ## 7. Section 6 — modèle final
 
 | Élément | Valeur |
 |---|---|
 | Données | `get_final_datasets()` : réentraînement sur train + validation, évaluation sur test |
 | Run | `final_<model_type>` (ex. `final_LogisticRegression`) |
+| Tags | `model_type` et `student` : `RandomForest` / `A`, `LogisticRegression` / `B` |
 | Métriques de test | mêmes noms préfixés `test_` : `test_accuracy`, `test_precision`, `test_recall`, `test_f1_score`, `test_roc_auc` |
 | Nom dans le Model Registry | `telco_churn_best_model` |
 

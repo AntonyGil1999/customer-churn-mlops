@@ -144,6 +144,17 @@ Meilleur essai : **trial_21**, `C` ≈ 0,0175, `solver="lbfgs"`, `class_weight="
 
 Résultat identique à chaque relance (graines fixes : `random_state=42`, `TPESampler(seed=42)`).
 
+## Optimisation XGBoost
+
+```bash
+conda activate mlflow-env
+python src/optuna_xgboost.py          # ajouter --tracking-uri http://127.0.0.1:5001 si besoin
+```
+
+Même organisation que les deux autres modèles : run parent `study_XGBoost`, 30 enfants `trial_0` à `trial_29`, tags `model_type=XGBoost` et `student=C`, mêmes métriques et artéfacts ; le modèle est enregistré avec `mlflow.xgboost.log_model`. Hyperparamètres : `n_estimators` (50 à 300), `max_depth` (2 à 10), `learning_rate` (0,01 à 0,3, échelle logarithmique), `subsample` et `colsample_bytree` (0,6 à 1,0), `min_child_weight` (1 à 10) ; voir [CONVENTIONS.md](CONVENTIONS.md).
+
+Meilleur essai de la première étude : **trial_10** (F1 de validation 0,6108), avec `n_estimators=112`, `max_depth=5`, `learning_rate≈0,0506`, `subsample≈0,767`, `colsample_bytree≈0,700`, `min_child_weight=7`.
+
 ## Comparaison des modèles
 
 Le choix se fait sur le **F1-score de Validation** (classe « churn » minoritaire, 26,5 %), avant toute évaluation sur Test. GitHub partage le code, pas les bases MLflow locales : les études Random Forest et Logistic Regression ont été réunies dans une même interface MLflow en relançant les scripts sur un seul serveur (voir [CONVENTIONS.md](CONVENTIONS.md), section 8).
@@ -156,7 +167,7 @@ Le choix se fait sur le **F1-score de Validation** (classe « churn » minoritai
 
 La Random Forest est retenue. Son F1 est très proche de celui de la Logistic Regression ; XGBoost a la meilleure accuracy et le meilleur ROC-AUC, mais un recall plus faible : il manque davantage de clients qui partent.
 
-Les chiffres XGBoost proviennent pour l'instant d'un découpage différent de `src/data_prep.py` ; ils sont donc indicatifs, en attendant la mise aux conventions du script XGBoost.
+Les chiffres XGBoost proviennent d'une première étude faite avec un prétraitement et un découpage différents de `src/data_prep.py` ; ils sont donc indicatifs. Le script a depuis été mis aux conventions (`src/optuna_xgboost.py`, voir ci-dessous), mais l'étude n'a pas été relancée avec lui.
 
 ## Reproduction du meilleur modèle
 
@@ -210,19 +221,21 @@ La Random Forest peut donner un résultat très légèrement différent d'un sys
 
 ### Résultats sur Test
 
-*À compléter après l'exécution de l'étape 6.*
+Random Forest (`trial_12`) réentraînée sur Train + Validation (5 634 clients), puis évaluée une seule fois sur Test (1 409 clients jamais vus pendant l'optimisation) :
 
-| Métrique | Valeur |
-|---|---:|
-| test_accuracy | *à compléter* |
-| test_precision | *à compléter* |
-| test_recall | *à compléter* |
-| test_f1_score | *à compléter* |
-| test_roc_auc | *à compléter* |
+| Métrique | Validation (`trial_12`) | Test (`final_RandomForest`) |
+|---|---:|---:|
+| accuracy | 0.7686 | 0.7580 |
+| precision | 0.5467 | 0.5312 |
+| recall | 0.7513 | 0.7513 |
+| f1_score | 0.6329 | 0.6224 |
+| roc_auc | 0.8338 | 0.8401 |
 
-- Run final : `final_RandomForest`, identifiant *à compléter*
-- Run source : `trial_12`, identifiant *à compléter*
-- Model Registry : `telco_churn_best_model`, version *à compléter*
+Le F1 de test est légèrement inférieur à celui de validation (environ −0,01). C'est attendu : le meilleur essai a été choisi sur la validation, ce qui rend ce score un peu optimiste, alors que le test n'a servi qu'après le choix. L'écart faible montre que le modèle généralise bien à de nouveaux clients.
+
+- Run final : `final_RandomForest` (tag `source_validation_run_id` = run source), dans la base MLflow de A.
+- Run source : `trial_12`, identifiant `699cd6ce2e1740108f2d7b5f2dd03066` (base MLflow de A).
+- Model Registry : `telco_churn_best_model` (onglet *Models* de l'interface MLflow) ; la version et l'identifiant du run final sont aussi dans l'artéfact `results_final.json` du run final.
 
 ## Conservation des expériences
 
@@ -237,4 +250,4 @@ Les captures du 13 decembre 2026 sont conservees localement dans `reports/random
 - `03_matrice_confusion.jpg` et `04_courbe_roc.jpg` : artefacts du meilleur essai.
 - `05_evolution_f1.jpg` : artefacts du parent et evolution du F1 sur les 30 essais.
 
-Les captures des deux etudes reunies, de leur comparaison et du registre final seront prises apres realisation de ces etapes. Le rapport PDF du dossier parent reste un document de travail date du 1er decembre ; ses mentions de publication devront etre actualisees lors de la finalisation commune.
+Les captures des études réunies, de leur comparaison, du run final et du Model Registry figurent dans le rapport de synthèse, qui n'est pas versionné dans ce dépôt.

@@ -21,15 +21,15 @@ Suivi du TP MLOps : ce qui a été fait, les décisions prises et leur justifica
 | 1.3.a Cloner le dépôt | ✅ A · ✅ B |
 | 1.3.b Créer sa branche | ✅ A · ✅ B |
 | 1.3.c–e Modifications, 3 commits significatifs, push | ✅ A : 7 commits (EDA, optimisation, préparation finale, résultats, documentation) · ✅ B : 8 commits (EDA, script en 3 étapes, résultats) |
-| 1.3.f–h Pull Request, revue de code, fusion | ✅ PR #1 (A) relue par B → corrections PR #3 · ✅ PR #2 (B) relue par A → corrections PR #4 · ⚠️ PR #5 (C) fusionnée sans revue → corrections demandées |
+| 1.3.f–h Pull Request, revue de code, fusion | ✅ PR #1 (A) relue par B → corrections PR #3 · ✅ PR #2 (B) relue par A → corrections PR #4 · ✅ PR #6 (B) fusionnée par A · ⚠️ PR #5 et #7 (C) fusionnées sans revue |
 | 2. Préparation des données — prétraitement commun | ✅ Fait (`src/data_prep.py`) |
 | 2. Préparation des données — analyse exploratoire (train uniquement) | ✅ A (`notebooks/eda.ipynb`) · ✅ B (`notebooks/eda_logistic_regression.ipynb`) |
 | 3. Configuration MLflow dans le code | ✅ A · ✅ B |
-| 4. Optimisation Optuna (30 trials, parent/child runs) | ✅ A : 30 essais, meilleur `trial_12`, F1 0,6329 · ✅ B : 31 runs sur le serveur, meilleur `trial_21`, F1 0,6314 · 🟡 C : XGBoost, meilleur `trial_10`, F1 0,6108 (découpage et noms à mettre aux conventions) |
+| 4. Optimisation Optuna (30 trials, parent/child runs) | ✅ A : 30 essais, meilleur `trial_12`, F1 0,6329 · ✅ B : 31 runs sur le serveur, meilleur `trial_21`, F1 0,6314 · 🟡 C : XGBoost, meilleur `trial_10`, F1 0,6108 (script mis aux conventions par la PR #7, étude non relancée) |
 | 5. Analyse et comparaison dans MLflow | ✅ RF et LR réunies sur le serveur de B (62 runs) ; comparaison faite dans le rapport ; **Random Forest retenue** |
-| 6. Modèle final : réentraînement, test, Model Registry | 🟡 Confié à A (sur sa machine, avec son `trial_12`) : `evaluate_final.py --execute-after-comparison` |
-| 7. README final (serveur MLflow + reproduction) | 🟡 Procédure de reproduction rédigée ; métriques de test et version du registre à ajouter |
-| 8. Rapport de synthèse | 🟡 Parties A et B, comparaison (12) et conclusion (13) rédigées ; section 14 (Registry) après l'évaluation finale |
+| 6. Modèle final : réentraînement, test, Model Registry | ✅ A : `final_RandomForest`, F1 de test 0,6224 ; modèle enregistré dans `telco_churn_best_model` |
+| 7. README final (serveur MLflow + reproduction) | ✅ Procédure de reproduction et résultats de test |
+| 8. Rapport de synthèse | ✅ Parties A, B et C, comparaison (12), conclusion (13), modèle final et Registry (14) |
 
 ---
 
@@ -96,6 +96,16 @@ Suivi du TP MLOps : ce qui a été fait, les décisions prises et leur justifica
 - **Modèle retenu : Random Forest** (`trial_12` de A, F1 de validation 0,6329), devant la Logistic Regression (0,6314) et XGBoost (0,6108). Comparaison et conclusion rédigées dans le rapport (sections 12 et 13).
 - L'évaluation finale (section 6 du TP) est confiée à A, sur sa machine, à partir de son run `trial_12`.
 
+### 2026-12-13 — Fin du projet : PR #6 et #7, évaluation finale
+
+- B : **PR #6** (`docs/journal-readme`) : ce journal et le README (équipe de trois, section Logistic Regression, comparaison des trois modèles, procédure de reproduction). Fusionnée par A.
+- C : **PR #7** (`fix/xgboost-conventions`) : script déplacé dans `src/optuna_xgboost.py` et branché sur `get_datasets()` de `data_prep.py`, noms et tags conformes (`study_XGBoost`, `student=C`), `xgboost==3.4.1` dans `requirements.txt`, XGBoost ajouté dans `CONVENTIONS.md`, suppression des doublons (`scripts/`, `src/preprocessing.py`, `.vscode/`, base SQLite Optuna, notebooks vides). Fusionnée par C elle-même, **sans revue**, alors que la description demandait une relecture. L'étude n'a pas été relancée avec le script corrigé : les chiffres XGBoost (0,6108) restent ceux de l'ancien découpage, donc indicatifs.
+- C : un commit poussé directement sur `main` (`1263ab0`, ligne XGBoost dans le README), hors PR.
+- A : **évaluation finale** avec `evaluate_final.py --execute-after-comparison` à partir de `trial_12` : réentraînement sur train + validation (5 634 clients), évaluation sur le test (1 409 clients). **Test : accuracy 0,7580, precision 0,5312, recall 0,7513, F1 0,6224, ROC-AUC 0,8401.** Run `final_RandomForest`, modèle enregistré dans le Model Registry sous `telco_churn_best_model`.
+- Écart validation → test : F1 0,6329 → 0,6224 (≈ −0,01), attendu car le meilleur essai est choisi sur la validation (score un peu optimiste) ; écart faible → bonne généralisation. Recall identique (0,7513), ROC-AUC un peu plus élevé (0,834 → 0,840).
+- B : finalisation (branche `docs/finalisation`) : tableau de `CONVENTIONS.md` réparé (séparateur à 4 colonnes après l'ajout de C), section XGBoost et résultats de test dans le README, ce journal.
+- Rapport : sections 12 à 14 complétées (comparaison, conclusion, modèle final et Registry) ; phrase de la section 12 corrigée (XGBoost n'a pas été optimisé dans les mêmes conditions).
+
 ---
 
 ## Décisions
@@ -145,6 +155,7 @@ Suivi du TP MLOps : ce qui a été fait, les décisions prises et leur justifica
 ### Choix du modèle final
 
 - **Critère** : F1-score de validation (classe minoritaire, 26,5 % de churn), le test restant inutilisé jusqu'au choix.
+- **Hyperparamètres choisis sur la validation, jamais sur le test** : sinon le test servirait à choisir, deviendrait une deuxième validation, et son score serait trop optimiste (fuite d'information). Le test n'est utilisé qu'une fois, après le choix, pour une estimation sans biais.
 - **Random Forest retenue** (F1 0,6329, recall 0,751, ROC-AUC 0,834). L'écart avec la LR (0,6314) est faible ; XGBoost a la meilleure accuracy (0,816) et le meilleur ROC-AUC (0,859) mais un recall plus faible (0,546), donc un F1 plus bas, et son découpage différent rend la comparaison indicative.
 - **Pas d'attente de la correction de C** pour l'évaluation finale : même corrigé, XGBoost resterait sous les deux autres modèles en F1.
 - **Évaluation finale par A** : le run `trial_12` choisi est dans la base MLflow de A ; `evaluate_final.py` lit ses paramètres par son identifiant.
@@ -165,7 +176,8 @@ Suivi du TP MLOps : ce qui a été fait, les décisions prises et leur justifica
 - [x] PR #3 (A) : corrections suite à la revue de la PR #1, fusion.
 - [x] Ajouter dans `CONVENTIONS.md` les éléments du run parent (section 6 bis).
 - [x] Section 5 : études réunies sur le serveur de B, comparées ; Random Forest retenue.
-- [ ] Section 6 (A) : `python src/evaluate_final.py --source-run-id <id de trial_12> --tracking-uri http://127.0.0.1:5001 --execute-after-comparison` (test + Registry `telco_churn_best_model`).
-- [ ] C : PR `fix/xgboost-conventions` (prétraitement `data_prep.py`, `src/optuna_xgboost.py`, `study_XGBoost`, nettoyage, `xgboost` dans `requirements.txt`) ; revue par B.
-- [ ] Section 7 : compléter le README avec les métriques de test et la version du registre.
-- [ ] Section 8 : rapport commun (section 14 : run final et registre ; ligne XGBoost à mettre à jour après la correction ; captures de l'historique Git).
+- [x] Section 6 (A) : `evaluate_final.py --execute-after-comparison` (test + Registry `telco_churn_best_model`).
+- [x] C : PR #7 `fix/xgboost-conventions` (fusionnée sans revue).
+- [x] Section 7 : README avec procédure de reproduction et résultats de test.
+- [x] Section 8 : rapport commun.
+- [ ] Facultatif : relancer `python src/optuna_xgboost.py` avec le découpage commun pour rendre les chiffres XGBoost strictement comparables.

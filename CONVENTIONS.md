@@ -99,15 +99,13 @@ Calculées sur la **validation**, enregistrées avec `mlflow.log_metrics(metriqu
 |---|---|
 | `accuracy` | `accuracy_score(y_val, y_pred)` |
 | `precision` | `precision_score(y_val, y_pred, zero_division=0)` |
-| `recall` | `recall_score(y_val, y_pred)` |
-| `f1_score` | `f1_score(y_val, y_pred)` |
+| `recall` | `recall_score(y_val, y_pred, zero_division=0)` |
+| `f1_score` | `f1_score(y_val, y_pred, zero_division=0)` |
 | `roc_auc` | `roc_auc_score(y_val, y_proba)` |
 
 avec `y_pred = model.predict(X_val)` (seuil 0,5) et `y_proba = model.predict_proba(X_val)[:, 1]`.
 
-Dans le **run parent**, après l'optimisation, enregistrer aussi :
-- `best_f1_score` = `study.best_value` (métrique) ;
-- les meilleurs hyperparamètres préfixés `best_` (`best_C`, `best_n_estimators`…) avec `mlflow.log_params`.
+Dans le **run parent**, voir la section 6 bis.
 
 ## 6. Artefacts (dans chaque run enfant)
 
@@ -120,6 +118,23 @@ Dans le **run parent**, après l'optimisation, enregistrer aussi :
 Les images sont créées avec matplotlib (`RocCurveDisplay`, `ConfusionMatrixDisplay` de scikit-learn),
 enregistrées dans un dossier temporaire, puis envoyées à MLflow ; fermer la figure (`plt.close()`) après chaque trial.
 
+## 6 bis. Contenu du run parent (`study_<Modèle>`)
+
+Ajouté le 13/12 à partir des scripts des deux membres, qui l'appliquent déjà.
+
+| Élément | Type MLflow | Contenu |
+|---|---|---|
+| `model_type`, `student` | tags | comme les runs enfants |
+| `n_trials` | paramètre | nombre d'essais (30 pour le TP) |
+| `best_<hyperparamètre>` | paramètres | meilleurs hyperparamètres, valeurs fixes comprises (`best_C`, `best_n_estimators`, `best_random_state`…) |
+| `best_f1_score` | métrique | `study.best_value` (F1 de validation du meilleur essai) |
+| `best_child_run_id` | tag | identifiant MLflow du meilleur run enfant (`study.best_trial.user_attrs["run_id"]`) |
+| `trials.csv` | artefact | `study.trials_dataframe()` : tous les essais |
+| `f1_by_trial.png` | artefact | F1 de validation de chaque essai (section 5.d du TP) |
+| `trial_budgets.csv`, `best_f1_by_budget.png` | artefacts **optionnels** | meilleur F1 selon le nombre d'essais (présents pour Random Forest seulement) |
+
+Chaque essai stocke aussi `run_id` et `model_uri` dans `trial.set_user_attr(...)`, pour relier Optuna et MLflow.
+
 ## 7. Section 6 — modèle final
 
 | Élément | Valeur |
@@ -127,7 +142,9 @@ enregistrées dans un dossier temporaire, puis envoyées à MLflow ; fermer la f
 | Données | `get_final_datasets()` : réentraînement sur train + validation, évaluation sur test |
 | Run | `final_<model_type>` (ex. `final_LogisticRegression`) |
 | Métriques de test | mêmes noms préfixés `test_` : `test_accuracy`, `test_precision`, `test_recall`, `test_f1_score`, `test_roc_auc` |
+| Tags | `model_type`, `student` (comme les autres runs) |
 | Nom dans le Model Registry | `telco_churn_best_model` |
+| Script | `src/evaluate_final.py --source-run-id <run enfant choisi>`, puis `--execute-after-comparison` après le choix commun |
 
 ## 8. Comparer les deux études dans un même MLflow
 
@@ -135,3 +152,5 @@ Chacun a son propre serveur MLflow local (`mlflow.db` sur son PC) : les runs de 
 Pour la section 5, une fois les deux Pull Requests fusionnées dans `main`, **une seule personne exécute les deux scripts**
 sur sa machine. Grâce aux graines fixes (`seed=42`, `random_state=42`) et aux versions identiques,
 elle obtient les mêmes résultats que ceux obtenus par chacun, cette fois réunis dans la même expérience.
+
+**Décision du 13/12** : la réunion se fait sur la machine de B, où l'étude `study_LogisticRegression` existe déjà (31 runs) : on y lance **seulement** `python src/optuna_random_forest.py`, sur le port 5000. Relancer le script LR créerait un doublon.

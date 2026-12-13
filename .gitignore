@@ -1,3 +1,4 @@
+
 # Python
 __pycache__/
 *.py[cod]
@@ -9,7 +10,7 @@ __pycache__/
 venv/
 env/
 
-# MLflow (runs, artefacts et base locale)
+# MLflow
 mlruns/
 mlartifacts/
 mlflow.db
@@ -18,16 +19,18 @@ mlflow.db
 # Optuna
 *.sqlite3
 
-# Données (le dataset Kaggle se télécharge, il n'est pas versionné)
+# Données
 data/*
 !data/.gitkeep
+data/*.csv
 
-# Sorties générées (figures, modèles)
+# Sorties générées
 outputs/
+artifacts/
 *.pkl
 *.joblib
 
-# Documents du cours
+# Documents
 *.pdf
 
 # IDE / OS

@@ -4,14 +4,14 @@
 dans la même interface MLflow (section 5 du TP). Un nom différent (`f1` au lieu de `f1_score`)
 crée une colonne différente dans MLflow et rend la comparaison impossible.
 
-| | Étudiant A — @yunqiii | Étudiant B — @AntonyGil1999 |
+| | Étudiant A — @yunqiii | Étudiant B — @AntonyGil1999 | Étudiant C — @MyriDi |
 |---|---|---|
-| Modèle | Random Forest | Logistic Regression |
-| Script | `src/optuna_random_forest.py` | `src/optuna_logistic_regression.py` |
-| Run parent MLflow | `study_RandomForest` | `study_LogisticRegression` |
-| Nom de la study Optuna | `study_RandomForest` | `study_LogisticRegression` |
-| Tag `model_type` | `RandomForest` | `LogisticRegression` |
-| Tag `student` | `A` | `B` |
+| Modèle | Random Forest | Logistic Regression | XGBoost |
+| Script | `src/optuna_random_forest.py` | `src/optuna_logistic_regression.py` | `src/optuna_xgboost.py` |
+| Run parent MLflow | `study_RandomForest` | `study_LogisticRegression` | `study_XGBoost` |
+| Nom de la study Optuna | `study_RandomForest` | `study_LogisticRegression` | `study_XGBoost` |
+| Tag `model_type` | `RandomForest` | `LogisticRegression` | `XGBoost` |
+| Tag `student` | `A` | `B` | `C` |
 
 ---
 
@@ -85,6 +85,23 @@ dont les clés sont **les noms exacts des arguments scikit-learn**, et qui conti
 | `max_iter` | `1000` (fixe) |
 | `random_state` | `42` (fixe) |
 
+**XGBoost** (`XGBClassifier`)
+
+| Clé | Valeurs |
+|---|---|
+| `n_estimators` | entier, 50 à 300 |
+| `max_depth` | entier, 2 à 10 |
+| `learning_rate` | réel, 0.01 à 0.3, **échelle logarithmique** (`log=True`) |
+| `subsample` | réel, 0.6 à 1.0 |
+| `colsample_bytree` | réel, 0.6 à 1.0 |
+| `min_child_weight` | entier, 1 à 10 |
+| `objective` | `"binary:logistic"` (fixe) |
+| `eval_metric` | `"logloss"` (fixe) |
+| `random_state` | `42` (fixe) |
+| `n_jobs` | `2` (fixe) |
+| `tree_method` | `"hist"` (fixe) |
+
+
 > ⚠️ **`penalty` dans scikit-learn 1.9** : l'argument `penalty` est obsolète depuis la version 1.8
 > (avertissement `FutureWarning`, suppression prévue en 1.10). La pénalité L2 est appliquée **par défaut**
 > (`l1_ratio=0`). On **ne passe donc pas** `penalty` à `LogisticRegression(...)`, mais on garde
@@ -115,6 +132,8 @@ Dans le **run parent**, voir la section 6 bis.
 | Courbe ROC (validation) | `roc_curve.png` | `mlflow.log_artifact("roc_curve.png")` |
 | Matrice de confusion (validation) | `confusion_matrix.png` | `mlflow.log_artifact("confusion_matrix.png")` |
 
+Pour XGBoost, le modèle est enregistré avec `mlflow.xgboost.log_model(model, name="model")` au lieu de `mlflow.sklearn.log_model`. Les noms des artefacts graphiques restent identiques pour les trois modèles.
+
 Les images sont créées avec matplotlib (`RocCurveDisplay`, `ConfusionMatrixDisplay` de scikit-learn),
 enregistrées dans un dossier temporaire, puis envoyées à MLflow ; fermer la figure (`plt.close()`) après chaque trial.
 
@@ -140,8 +159,8 @@ Chaque essai stocke aussi `run_id` et `model_uri` dans `trial.set_user_attr(...)
 | Élément | Valeur |
 |---|---|
 | Données | `get_final_datasets()` : réentraînement sur train + validation, évaluation sur test |
-| Run | `final_<model_type>` (ex. `final_LogisticRegression`) |
-| Tags | `model_type` et `student` : `RandomForest` / `A`, `LogisticRegression` / `B` |
+| Run | `final_<model_type>` (ex. `final_LogisticRegression`, `final_XGBoost`) |
+| Tags | `model_type` et `student` : `RandomForest` / `A`, `LogisticRegression` / `B`, `XGBoost` / `C` |
 | Métriques de test | mêmes noms préfixés `test_` : `test_accuracy`, `test_precision`, `test_recall`, `test_f1_score`, `test_roc_auc` |
 | Tags | `model_type`, `student` (comme les autres runs) |
 | Nom dans le Model Registry | `telco_churn_best_model` |

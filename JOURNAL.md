@@ -19,16 +19,16 @@ Suivi du TP MLOps : ce qui a été fait, les décisions prises et leur justifica
 | 1.2 Organisation : une branche par modèle | ✅ Fait |
 | 1.3.a Cloner le dépôt | ✅ A · ✅ B |
 | 1.3.b Créer sa branche | ✅ A · ✅ B |
-| 1.3.c–e Modifications, 3 commits significatifs, push | 🟡 A : 2 commits · 🟡 B : EDA commitée, script à venir |
-| 1.3.f–h Pull Request, revue de code, fusion | ⬜ |
+| 1.3.c–e Modifications, 3 commits significatifs, push | ✅ A : 7 commits (EDA, optimisation, préparation finale, résultats, documentation) · ✅ B : 8 commits (EDA, script en 3 étapes, résultats) |
+| 1.3.f–h Pull Request, revue de code, fusion | ✅ PR #1 (A) relue par B, approuvée et fusionnée · 🟡 PR de B à ouvrir et faire relire par A |
 | 2. Préparation des données — prétraitement commun | ✅ Fait (`src/data_prep.py`) |
 | 2. Préparation des données — analyse exploratoire (train uniquement) | ✅ A (`notebooks/eda.ipynb`) · ✅ B (`notebooks/eda_logistic_regression.ipynb`) |
 | 3. Configuration MLflow dans le code | ✅ A · ✅ B |
-| 4. Optimisation Optuna (30 trials, parent/child runs) | ✅ A (script écrit) · ✅ B (étude lancée sur le serveur : 31 runs, F1 0,6314) |
+| 4. Optimisation Optuna (30 trials, parent/child runs) | ✅ A : 30 essais, meilleur `trial_12`, F1 0,6329 · ✅ B : 31 runs sur le serveur, meilleur `trial_21`, F1 0,6314 |
 | 5. Analyse et comparaison dans MLflow | ⬜ |
-| 6. Modèle final : réentraînement, test, Model Registry | ⬜ |
-| 7. README final (serveur MLflow + reproduction) | ⬜ |
-| 8. Rapport de synthèse | ⬜ |
+| 6. Modèle final : réentraînement, test, Model Registry | Script préparé ; exécution Test Telco en attente de la comparaison |
+| 7. README final (serveur MLflow + reproduction) | Documentation A complétée ; résultats finaux à ajouter après comparaison |
+| 8. Rapport de synthèse | Partie Random Forest préparée hors du dépôt ; partie B et conclusion commune à compléter |
 
 ---
 
@@ -50,6 +50,10 @@ Suivi du TP MLOps : ce qui a été fait, les décisions prises et leur justifica
 
 - A : branche `feat/optuna-random-forest`, analyse exploratoire `notebooks/eda.ipynb` (sur le train uniquement, avec vérification que train / validation / test ne partagent aucun client).
 - A : script `src/optuna_random_forest.py`, conforme aux conventions, avec en plus dans le run parent `trials.csv`, `f1_by_trial.png`, le tag `best_child_run_id` et le paramètre `n_trials`.
+- A : exécution des 30 essais, regroupés sous le parent `study_RandomForest`. Meilleur enfant : **`trial_12`, F1 de validation = 0,632883** ; accuracy 0,768630, precision 0,546693, recall 0,751337, ROC-AUC 0,833776. Matrice de confusion (validation) : 802 VN, 233 FP, 93 FN, 281 VP.
+- A : vérification des sauvegardes (30 jeux de paramètres et métriques, 30 modèles, 30 courbes ROC, 30 matrices de confusion) ; exports copiés dans `reports/random_forest/` (validation uniquement).
+- A : `src/evaluate_final.py` préparé : par défaut, lecture de la configuration seulement ; l'évaluation sur le test ne s'exécute qu'avec `--execute-after-comparison`, après le choix commun. Aucun score de test calculé.
+- A : rapport de la partie A commencé, hors du dépôt.
 
 ### 2026-12-11 — Analyse exploratoire (B)
 
@@ -65,6 +69,15 @@ Suivi du TP MLOps : ce qui a été fait, les décisions prises et leur justifica
 - Meilleur essai : **`trial_21`, F1 de validation = 0,6314** (`C` ≈ 0,0175, `lbfgs`, `balanced`), identique aux tests précédents → reproductibilité confirmée (graines fixes).
 - Lecture des 30 essais : `class_weight="balanced"` donne systématiquement un meilleur F1 (≈ 0,62–0,63) que `None` (0,29 à 0,59) ; sans pondération, un `C` très petit fait chuter le F1 (0,29 avec `C` ≈ 0,0014), car le modèle trop régularisé prédit presque toujours « pas de churn ». Le solveur a peu d'influence.
 - Durée totale 13 min au lieu d'environ 3 : quelques essais ont attendu environ 2 min chacun (délai de communication avec le serveur local), sans effet sur les résultats.
+
+### 2026-12-13 — Livraison A, revue et fusion de la PR #1
+
+- A : conclusion de l'EDA affinée (`27b6515`) ; suivi Optuna complété et script final préparé (`b2899b7`) ; résultats Random Forest documentés dans le README (`8a53e2f`) ; captures MLflow conservées localement, hors du suivi Git, dans `reports/random_forest/screenshots/` (`4fb71bb`).
+- A : port 5000 occupé par un service macOS (Control Center) : serveur MLflow relancé sur `127.0.0.1:5001` avec la même base ; option `--tracking-uri` ajoutée au script RF (port 5000 par défaut, selon les conventions). Ajout dans le parent de `trial_budgets.csv` et `best_f1_by_budget.png` (meilleur F1 selon le nombre d'essais).
+- A : **PR #1** ouverte (`feat/optuna-random-forest` → `main`).
+- B : **revue de la PR #1** : 4 commentaires sur des lignes précises (formulation du port 5001 propre à une machine dans le README, tag `student` absent du run final, numérotation « essai 13 » / `trial_12`, variables globales non déclarées), non bloquants ; commentaire général ; **approbation**. PR #1 **fusionnée** dans `main` (`d69bac1`).
+- B : `main` fusionné dans `feat/optuna-logistic-regression` : **conflit sur `JOURNAL.md`** (modifié des deux côtés), résolu à la main en conservant les apports des deux membres.
+- @MyriDi ajoutée comme collaboratrice du dépôt (droits d'écriture).
 
 ---
 
@@ -82,7 +95,7 @@ Suivi du TP MLOps : ce qui a été fait, les décisions prises et leur justifica
 ### Environnement
 
 - **conda + Python 3.12**, comme demandé dans l'énoncé.
-- **Versions fixées** dans `requirements.txt` (mlflow 3.18.0, optuna 5.1.0, scikit-learn 1.9.1, pandas 3.1.1, numpy 2.5.5…) : garantit des résultats identiques chez les deux membres et la reproductibilité du meilleur modèle.
+- **Versions fixées** dans `requirements.txt` (mlflow 3.18.0, optuna 5.1.0, scikit-learn 1.9.1, pandas 3.1.1, numpy 2.5.5…) : favorise la reproductibilité ; les graines, le CSV, le prétraitement et la configuration doivent aussi être identiques.
 
 ### Préparation des données (`src/data_prep.py`)
 
@@ -94,7 +107,7 @@ Suivi du TP MLOps : ce qui a été fait, les décisions prises et leur justifica
 - **Normalisation (`StandardScaler`) de `tenure`, `MonthlyCharges`, `TotalCharges`** uniquement ; `SeniorCitizen` est déjà binaire. Le scaler est ajusté **sur le train seulement** pour éviter toute fuite d'information depuis la validation ou le test.
 - **Découpage stratifié 60 / 20 / 20 (train / validation / test), `random_state=42`** :
   - trois ensembles car Optuna sélectionne sur la validation (score optimiste) et l'énoncé exige un test jamais vu pendant l'optimisation ;
-  - 20 % = 1 409 clients, dont environ 374 qui partent : assez de positifs pour un F1 / recall stable ;
+  - 20 % = 1 409 clients, dont environ 374 qui partent : assez de positifs pour un F1 / recall raisonnablement stable, même si les scores restent soumis à la variabilité du découpage ;
   - stratification : 26,5 % de churn conservé dans chaque ensemble.
 - **Évaluation finale** (`get_final_datasets()`) : train + validation fusionnés pour le réentraînement, même ensemble de test.
 
@@ -115,9 +128,11 @@ Suivi du TP MLOps : ce qui a été fait, les décisions prises et leur justifica
 
 ## Prochaines étapes
 
-- [ ] Ajouter dans `CONVENTIONS.md` les éléments du run parent introduits par A (`trials.csv`, `f1_by_trial.png`, `best_child_run_id`, `n_trials`) — déjà repris dans le script de B.
-- [x] B : script `src/optuna_logistic_regression.py`, même structure que celui de A.
-- [x] B : lancer les 30 trials sur le serveur MLflow.
-- [ ] B : faire les captures d'écran pour le rapport (run parent, enfants, artéfacts).
-- [ ] Ouvrir les deux Pull Requests, revue croisée, fusion dans `main`.
-- [ ] Section 5 : exécuter les deux scripts sur une même machine et comparer dans MLflow.
+- [x] A : créer et pousser `feat/optuna-random-forest` ; EDA `notebooks/eda.ipynb` ; `src/optuna_random_forest.py` exécuté avec 30 essais.
+- [x] B : EDA `notebooks/eda_logistic_regression.ipynb` ; `src/optuna_logistic_regression.py` exécuté avec 30 essais sur le serveur MLflow.
+- [x] PR #1 (A) : revue par B, approbation, fusion dans `main`.
+- [ ] PR de B : mise à jour avec `main` (conflit sur ce journal résolu), revue par A, fusion.
+- [ ] Ajouter dans `CONVENTIONS.md` les éléments du run parent (`n_trials`, `best_*`, `best_f1_score`, `best_child_run_id`, `trials.csv`, `f1_by_trial.png` ; `trial_budgets.csv` et `best_f1_by_budget.png` optionnels).
+- [ ] Section 5 : réunir les deux études sur un même serveur MLflow (celui de B, où l'étude LR existe déjà ; lancer seulement le script RF) et les comparer.
+- [ ] Section 6 : choisir le modèle, puis `src/evaluate_final.py --execute-after-comparison` (test + Registry `telco_churn_best_model`) et justifier le choix.
+- [ ] Sections 7 et 8 : README final et rapport commun (captures des revues, fusions, comparaison, résultats Test, registre).

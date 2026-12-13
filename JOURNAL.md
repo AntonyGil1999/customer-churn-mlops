@@ -41,7 +41,7 @@ Suivi du TP MLOps : ce qui a été fait, les décisions prises et leur justifica
 - Livraison A : budget Optuna réglable (30 essais par défaut), exports de validation et script final préparé.
 - README actualisé : consultation des résultats, port alternatif 5001 et index des captures.
 - Port 5000 occupé par Control Center macOS ; serveur MLflow relancé sur 127.0.0.1:5001 avec la base existante. Option `--tracking-uri` ajoutée au script RF ; port 5000 conservé par défaut selon les conventions.
-- Captures réelles de l'interface MLflow enregistrées dans `reports/random_forest/screenshots/` (expérience/Trials, meilleur essai, matrice, ROC et évolution du F1).
+- Captures réelles de l'interface MLflow conservées localement, hors du suivi Git, dans `reports/random_forest/screenshots/` (expérience/Trials, meilleur essai, matrice, ROC et évolution du F1).
 - Vérification du 13 décembre : 30 enfants FINISHED, 30 modèles et 60 graphiques présents. Aucun entraînement Telco ni score Test relancé pour cette livraison.
 - PR, revue croisée, fusion, comparaison et évaluation finale restent à faire. La branche B a reçu de nouveaux commits distants ; son intégration reste à réaliser.
 

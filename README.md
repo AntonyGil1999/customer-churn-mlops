@@ -156,7 +156,7 @@ Le modèle sauvegardé attend les colonnes déjà encodées et normalisées par 
 
 ## Captures pour le rapport
 
-Les captures du 13 decembre 2026 sont dans [reports/random_forest/screenshots/](reports/random_forest/screenshots/) :
+Les captures du 13 decembre 2026 sont conservees localement dans `reports/random_forest/screenshots/`, hors du suivi Git :
 
 - `01_experience_trials.jpg` : serveur MLflow accessible, experience et hierarchie parent/enfants (31 runs).
 - `02_meilleur_essai.jpg` : metriques de trial_12, statut termine et lien au parent.

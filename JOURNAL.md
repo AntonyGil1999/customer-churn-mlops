@@ -17,14 +17,14 @@ Suivi du TP MLOps : ce qui a été fait, les décisions prises et leur justifica
 | III. Installation MLflow / Optuna | ✅ Fait (les deux, versions identiques vérifiées) |
 | 1.1 Création du dépôt (README, requirements, .gitignore, collaboratrice) | ✅ Fait |
 | 1.2 Organisation : une branche par modèle | ✅ Fait |
-| 1.3.a Cloner le dépôt | ✅ Fait (les deux) |
-| 1.3.b Créer sa branche | ✅ A et B ; branche A publiée |
-| 1.3.c–e Modifications, 3 commits significatifs, push | A : 5 commits significatifs avec EDA, optimisation, préparation finale, résultats et documentation ; PR/revue/fusion restantes |
-| 1.3.f–h Pull Request, revue de code, fusion | ⬜ |
+| 1.3.a Cloner le dépôt | ✅ A · ✅ B |
+| 1.3.b Créer sa branche | ✅ A · ✅ B |
+| 1.3.c–e Modifications, 3 commits significatifs, push | ✅ A : 7 commits (EDA, optimisation, préparation finale, résultats, documentation) · ✅ B : 8 commits (EDA, script en 3 étapes, résultats) |
+| 1.3.f–h Pull Request, revue de code, fusion | ✅ PR #1 (A) relue par B, approuvée et fusionnée · 🟡 PR de B à ouvrir et faire relire par A |
 | 2. Préparation des données — prétraitement commun | ✅ Fait (`src/data_prep.py`) |
-| 2. Préparation des données — analyse exploratoire | ✅ Notebook A exécuté et conclusion rédigée |
-| 3. Configuration MLflow dans le code | ✅ A ; B à confirmer |
-| 4. Optimisation Optuna (30 trials, parent/child runs) | ✅ A : 30 essais terminés ; B à confirmer |
+| 2. Préparation des données — analyse exploratoire (train uniquement) | ✅ A (`notebooks/eda.ipynb`) · ✅ B (`notebooks/eda_logistic_regression.ipynb`) |
+| 3. Configuration MLflow dans le code | ✅ A · ✅ B |
+| 4. Optimisation Optuna (30 trials, parent/child runs) | ✅ A : 30 essais, meilleur `trial_12`, F1 0,6329 · ✅ B : 31 runs sur le serveur, meilleur `trial_21`, F1 0,6314 |
 | 5. Analyse et comparaison dans MLflow | ⬜ |
 | 6. Modèle final : réentraînement, test, Model Registry | Script préparé ; exécution Test Telco en attente de la comparaison |
 | 7. README final (serveur MLflow + reproduction) | Documentation A complétée ; résultats finaux à ajouter après comparaison |
@@ -34,44 +34,50 @@ Suivi du TP MLOps : ce qui a été fait, les décisions prises et leur justifica
 
 ## Journal
 
-### 2026-12-13
-
-- Conclusion EDA faite par Yunqi ; commit `27b6515`.
-- Suivi Optuna et script final : commit `b2899b7`. Cette livraison documentaire constitue le cinquième commit A.
-- Livraison A : budget Optuna réglable (30 essais par défaut), exports de validation et script final préparé.
-- README actualisé : consultation des résultats, port alternatif 5001 et index des captures.
-- Port 5000 occupé par Control Center macOS ; serveur MLflow relancé sur 127.0.0.1:5001 avec la base existante. Option `--tracking-uri` ajoutée au script RF ; port 5000 conservé par défaut selon les conventions.
-- Captures réelles de l'interface MLflow conservées localement, hors du suivi Git, dans `reports/random_forest/screenshots/` (expérience/Trials, meilleur essai, matrice, ROC et évolution du F1).
-- Vérification du 13 décembre : 30 enfants FINISHED, 30 modèles et 60 graphiques présents. Aucun entraînement Telco ni score Test relancé pour cette livraison.
-- PR, revue croisée, fusion, comparaison et évaluation finale restent à faire. La branche B a reçu de nouveaux commits distants ; son intégration reste à réaliser.
-
-### 2026-12-01
-
-- Branche A `feat/optuna-random-forest` créée et publiée ; conventions de main intégrées.
-- EDA exécutée, conclusion complétée et publiée : commit `6e68cff`.
-- Script Random Forest ajouté avec le suivi MLflow : commit `cde3b4c`.
-- Ajout local du budget réglable et des courbes de suivi ; 30 essais conservés pour le TP. Cette modification et la documentation restent à commiter.
-- Exécution Random Forest de 30 essais terminés, regroupés sous le parent `study_RandomForest` (`8a82ef1a0d2348029f0c51592c7badb1`).
-- Meilleur enfant : `trial_12` (`699cd6ce2e1740108f2d7b5f2dd03066`), F1 Validation = 0,632883.
-- Autres métriques Validation : accuracy 0,768630 ; precision 0,546693 ; recall 0,751337 ; ROC-AUC 0,833776.
-- Matrice de confusion Validation : 802 vrais négatifs, 233 faux positifs, 93 faux négatifs, 281 vrais positifs.
-- Vérification des sauvegardes : 30 ensembles de paramètres et métriques, 30 modèles, 30 courbes ROC et 30 matrices de confusion.
-- Exports copiés dans `reports/random_forest/`. Réanalyse du meilleur modèle sur Validation uniquement, sans nouvel entraînement Telco.
-- README actualisé et rapport de la partie A créé dans le dossier `gestion ia`, hors de `TP_MLOps`.
-- `src/evaluate_final.py` préparé : par défaut, lecture de configuration uniquement ; exécution finale activable après choix commun. Les vérifications du chemin d'évaluation utilisent uniquement des données simulées.
-- Comparaison avec Logistic Regression, évaluation finale Telco et enregistrement dans le registre : en attente. Aucun score Test Telco calculé.
-
-### 2026-11-30
+### 2026-11-30 — Mise en place
 
 - Création du dépôt GitHub public `AntonyGil1999/customer-churn-mlops`, branche par défaut `main`.
 - @yunqiii ajoutée comme collaboratrice (droits d'écriture), invitation acceptée.
-- Création de l'environnement conda `mlflow-env` (Python 3.12) et installation des dépendances.
+- Création de l'environnement conda `mlflow-env` (Python 3.12) et installation des dépendances ; versions fixées dans `requirements.txt`.
+- Environnements comparés : versions identiques chez les deux membres (Python 3.12.16, mlflow 3.18.0, optuna 5.1.0, scikit-learn 1.9.1, pandas 3.1.1, numpy 2.5.5, matplotlib 3.11.2, seaborn 0.13.2, jupyter 1.1.1).
 - Serveur MLflow lancé et testé sur http://127.0.0.1:5000.
 - Ajout du prétraitement commun `src/data_prep.py` sur `main`, testé sur le vrai dataset.
-- Versions des dépendances fixées dans `requirements.txt`.
-- Vérification croisée (Windows / macOS) : même découpage 4225 / 1409 / 1409, 30 features, 26,5 % de churn dans chaque ensemble.
-- Branche `feat/optuna-logistic-regression` créée et poussée sur GitHub.
-- Environnements comparés : versions identiques chez les deux membres (Python 3.12.16, mlflow 3.18.0, optuna 5.1.0, scikit-learn 1.9.1, pandas 3.1.1, numpy 2.5.5, matplotlib 3.11.2, seaborn 0.13.2, jupyter 1.1.1).
+- Vérification croisée (Windows / macOS) : même découpage 4 225 / 1 409 / 1 409, 30 features, 26,5 % de churn dans chaque ensemble.
+- Conventions communes des scripts Optuna + MLflow fixées dans `CONVENTIONS.md`, avant le début des scripts.
+- B : branche `feat/optuna-logistic-regression` créée et poussée ; première version de l'analyse exploratoire et aide-mémoire `COMMANDES.md`.
+
+### 2026-12-01 — Random Forest (A)
+
+- A : branche `feat/optuna-random-forest`, analyse exploratoire `notebooks/eda.ipynb` (sur le train uniquement, avec vérification que train / validation / test ne partagent aucun client).
+- A : script `src/optuna_random_forest.py`, conforme aux conventions, avec en plus dans le run parent `trials.csv`, `f1_by_trial.png`, le tag `best_child_run_id` et le paramètre `n_trials`.
+- A : exécution des 30 essais, regroupés sous le parent `study_RandomForest`. Meilleur enfant : **`trial_12`, F1 de validation = 0,632883** ; accuracy 0,768630, precision 0,546693, recall 0,751337, ROC-AUC 0,833776. Matrice de confusion (validation) : 802 VN, 233 FP, 93 FN, 281 VP.
+- A : vérification des sauvegardes (30 jeux de paramètres et métriques, 30 modèles, 30 courbes ROC, 30 matrices de confusion) ; exports copiés dans `reports/random_forest/` (validation uniquement).
+- A : `src/evaluate_final.py` préparé : par défaut, lecture de la configuration seulement ; l'évaluation sur le test ne s'exécute qu'avec `--execute-after-comparison`, après le choix commun. Aucun score de test calculé.
+- A : rapport de la partie A commencé, hors du dépôt.
+
+### 2026-12-11 — Analyse exploratoire (B)
+
+- B : notebook renommé en `notebooks/eda_logistic_regression.ipynb`, car les deux branches contenaient un fichier au même chemin `notebooks/eda.ipynb`. Fusion des deux branches simulée (`git merge-tree`) : aucun conflit.
+- B : script `src/optuna_logistic_regression.py`, **étape 1** : configuration MLflow (section 3) et fonction objective `objective_lr` (section 4.1) : `C` (0,001 à 100, échelle log), `solver`, `class_weight`, `max_iter=1000`, `random_state=42` ; entraînement sur le train, prédiction sur la validation, 5 métriques, renvoi du F1. Test hors MLflow : 30 essais en 1 s, aucun avertissement, résultats reproductibles (même F1 à chaque relance). Aperçu : meilleur F1 de validation 0,631 (`C` ≈ 0,018, `lbfgs`, `balanced`), pire 0,288.
+- B : script, **étape 2** : un **run enfant** MLflow par essai (`nested=True`, `trial_<numéro>`, tags `model_type` / `student`) avec `log_params` (dont `penalty=l2`), `log_metrics` (5 métriques), `mlflow.sklearn.log_model(name="model", input_example=...)`, et `roc_curve.png` / `confusion_matrix.png` en artéfacts (`log_artifact`). `run_id` et `model_uri` stockés dans l'essai Optuna (`user_attrs`). Testé dans une base MLflow temporaire : 3 runs enfants rattachés au parent, tout est enregistré, modèle rechargé avec succès.
+- B : script, **étape 3** : fonction `run_study` = **run parent** `study_LogisticRegression` (section 4.3) contenant la study Optuna (`maximize`, 30 trials, `TPESampler(seed=42)`). Le parent enregistre `n_trials`, les meilleurs hyperparamètres (`best_*`), `best_f1_score`, le tag `best_child_run_id`, `trials.csv` et `f1_by_trial.png` (F1 de chaque essai + meilleur F1 jusque-là), comme le script de A. Testé dans une base temporaire : 1 parent + 30 enfants rattachés, meilleur essai `trial_21` (F1 = 0,6314), environ 3 min.
+- B : analyse exploratoire refaite **sur le train uniquement**, dans l'ordre de la section 2 du TP : structure du fichier → découpage → valeurs manquantes → cible → variables numériques → variables catégorielles → encodage, normalisation et vérification. Questions-réponses et conclusions rédigées sur le train (4 225 clients).
+
+### 2026-12-12 — Étude Logistic Regression sur le serveur MLflow (B)
+
+- B : `python src/optuna_logistic_regression.py` lancé une fois sur le serveur `http://127.0.0.1:5000`. Expérience `Telco_Customer_Churn_Optuna` : **31 runs** (1 parent `study_LogisticRegression` + 30 enfants `trial_0` à `trial_29`).
+- Meilleur essai : **`trial_21`, F1 de validation = 0,6314** (`C` ≈ 0,0175, `lbfgs`, `balanced`), identique aux tests précédents → reproductibilité confirmée (graines fixes).
+- Lecture des 30 essais : `class_weight="balanced"` donne systématiquement un meilleur F1 (≈ 0,62–0,63) que `None` (0,29 à 0,59) ; sans pondération, un `C` très petit fait chuter le F1 (0,29 avec `C` ≈ 0,0014), car le modèle trop régularisé prédit presque toujours « pas de churn ». Le solveur a peu d'influence.
+- Durée totale 13 min au lieu d'environ 3 : quelques essais ont attendu environ 2 min chacun (délai de communication avec le serveur local), sans effet sur les résultats.
+
+### 2026-12-13 — Livraison A, revue et fusion de la PR #1
+
+- A : conclusion de l'EDA affinée (`27b6515`) ; suivi Optuna complété et script final préparé (`b2899b7`) ; résultats Random Forest documentés dans le README (`8a53e2f`) ; captures MLflow conservées localement, hors du suivi Git, dans `reports/random_forest/screenshots/` (`4fb71bb`).
+- A : port 5000 occupé par un service macOS (Control Center) : serveur MLflow relancé sur `127.0.0.1:5001` avec la même base ; option `--tracking-uri` ajoutée au script RF (port 5000 par défaut, selon les conventions). Ajout dans le parent de `trial_budgets.csv` et `best_f1_by_budget.png` (meilleur F1 selon le nombre d'essais).
+- A : **PR #1** ouverte (`feat/optuna-random-forest` → `main`).
+- B : **revue de la PR #1** : 4 commentaires sur des lignes précises (formulation du port 5001 propre à une machine dans le README, tag `student` absent du run final, numérotation « essai 13 » / `trial_12`, variables globales non déclarées), non bloquants ; commentaire général ; **approbation**. PR #1 **fusionnée** dans `main` (`d69bac1`).
+- B : `main` fusionné dans `feat/optuna-logistic-regression` : **conflit sur `JOURNAL.md`** (modifié des deux côtés), résolu à la main en conservant les apports des deux membres.
+- @MyriDi ajoutée comme collaboratrice du dépôt (droits d'écriture).
 
 ---
 
@@ -80,9 +86,10 @@ Suivi du TP MLOps : ce qui a été fait, les décisions prises et leur justifica
 ### Organisation Git
 
 - **Dépôt public** : le correcteur peut consulter le lien du rapport sans invitation.
-- **Branche `main` commune** : personne ne commite directement dessus pour le travail de modélisation ; tout passe par une Pull Request relue par le binôme. Seul le socle commun (README, requirements, prétraitement, ce journal) a été posé directement sur `main`, avant la création des branches.
+- **Branche `main` commune** : personne ne commite directement dessus pour le travail de modélisation ; tout passe par une Pull Request relue par le binôme. Seul le socle commun (README, requirements, prétraitement, conventions, ce journal) a été posé directement sur `main`, avant le travail sur les branches.
 - **Une branche par modèle**, nommée `feat/optuna-<modèle>` comme dans l'énoncé.
 - **Mise à jour des branches** : quand `main` change, chacun fait `git checkout main && git pull`, puis `git checkout <sa-branche> && git merge main`.
+- **Fichiers personnels aux noms distincts** : deux fichiers au même chemin sur deux branches provoquent un conflit à la fusion, et l'un des deux contenus serait perdu. D'où `eda.ipynb` (A) et `eda_logistic_regression.ipynb` (B).
 - **Non versionnés** (`.gitignore`) : le dataset (`data/`), les runs MLflow (`mlruns/`, `mlartifacts/`, `mlflow.db`), les PDF du cours.
 
 ### Environnement
@@ -94,25 +101,38 @@ Suivi du TP MLOps : ce qui a été fait, les décisions prises et leur justifica
 
 - **Prétraitement unique et partagé** : l'énoncé impose le même découpage et les mêmes règles pour les deux membres ; un seul module évite toute divergence.
 - **`customerID` supprimé** : identifiant sans valeur prédictive.
-- **`TotalCharges` → numérique, valeurs vides remplacées par 0** : les 11 lignes concernées ont `tenure = 0` (clients pas encore facturés), 0 est donc la valeur logique plutôt qu'une suppression ou une moyenne.
+- **`TotalCharges` → numérique, valeurs vides remplacées par 0** : les lignes concernées ont toutes `tenure = 0` (clients pas encore facturés), 0 est donc la valeur logique plutôt qu'une suppression ou une moyenne. C'est une **règle métier**, pas une valeur apprise sur les données : elle s'applique aux trois ensembles sans fuite d'information.
 - **Cible `Churn`** : Yes → 1, No → 0.
 - **Variables catégorielles en one-hot avec `drop_first=True`** : évite la colinéarité parfaite entre colonnes, utile pour la Logistic Regression, sans gêner la Random Forest.
 - **Normalisation (`StandardScaler`) de `tenure`, `MonthlyCharges`, `TotalCharges`** uniquement ; `SeniorCitizen` est déjà binaire. Le scaler est ajusté **sur le train seulement** pour éviter toute fuite d'information depuis la validation ou le test.
 - **Découpage stratifié 60 / 20 / 20 (train / validation / test), `random_state=42`** :
   - trois ensembles car Optuna sélectionne sur la validation (score optimiste) et l'énoncé exige un test jamais vu pendant l'optimisation ;
-  - 20 % = 1409 clients dont environ 374 clients désabonnés ; les scores restent soumis à la variabilité du découpage ;
+  - 20 % = 1 409 clients, dont environ 374 qui partent : assez de positifs pour un F1 / recall raisonnablement stable, même si les scores restent soumis à la variabilité du découpage ;
   - stratification : 26,5 % de churn conservé dans chaque ensemble.
 - **Évaluation finale** (`get_final_datasets()`) : train + validation fusionnés pour le réentraînement, même ensemble de test.
+
+### Analyse exploratoire
+
+- **Une analyse par membre**, chacun sur sa partie (demande de l'enseignante), à partir du même prétraitement commun.
+- **Découpage avant toute exploration, analyse sur le train uniquement** : le test doit rester « jamais vu » jusqu'à l'évaluation finale. Si on l'explore, nos choix de prétraitement, de variables ou d'hyperparamètres peuvent être influencés par lui (*data snooping*) et le score final devient trop optimiste. Seule la structure du fichier (colonnes, types) est regardée avant le découpage.
+- **Constats clés (train, EDA de B)** : 7 `TotalCharges` vides, toutes avec `tenure = 0` ; aucun doublon ; cible déséquilibrée (26,5 % de churn) → F1-score plutôt que l'accuracy ; facteurs les plus liés au churn : contrat sans engagement (43,1 %), faible ancienneté (médiane 10 mois contre 37), fibre optique (42,3 %), chèque électronique (45,6 %), absence de sécurité en ligne ou de support technique (≈ 42 %) ; `gender`, `PhoneService`, `MultipleLines` n'apportent presque rien. Ce sont des associations, pas des causalités.
+
+### Scripts Optuna + MLflow
+
+- **Conventions communes** fixées avant le début des scripts : voir [CONVENTIONS.md](CONVENTIONS.md) (noms des runs, métriques `accuracy` / `precision` / `recall` / `f1_score` / `roc_auc`, artefacts `roc_curve.png` / `confusion_matrix.png` / `model`, graines `seed=42`). Des noms identiques sont indispensables pour comparer les deux études dans MLflow.
+- **`penalty` n'est pas passé à `LogisticRegression`** : obsolète en scikit-learn 1.9 (L2 appliquée par défaut, même F1 vérifié), mais il reste enregistré dans MLflow pour documenter le choix demandé par le TP.
+- **`C` cherché sur une échelle logarithmique** (`log=True`) : l'intervalle 0,001 à 100 couvre 5 ordres de grandeur. Un tirage uniforme placerait presque tous les essais entre 10 et 100, et n'explorerait quasiment jamais les petites valeurs (forte régularisation).
+- **Comparaison** : chacun a son propre serveur MLflow local ; après fusion des deux PR, une seule personne exécutera les deux scripts pour réunir les deux études dans la même interface (résultats identiques grâce aux graines fixes).
 
 ---
 
 ## Prochaines étapes
 
-- [x] A : créer et pousser `feat/optuna-random-forest`.
-- [x] Analyse exploratoire A : `notebooks/eda.ipynb` exécuté et publié.
-- [x] A : `src/optuna_random_forest.py` exécuté avec 30 essais.
-- [x] Enregistrer la livraison A du 13 décembre dans des commits distincts sur sa branche.
-- [ ] Ouvrir la PR A, effectuer la revue croisée puis fusionner les contributions.
-- [ ] B : terminer et publier `src/optuna_logistic_regression.py` et ses résultats.
-- [ ] Comparer les deux études sur un même serveur MLflow.
-- [ ] Choisir le modèle puis exécuter l'évaluation finale et compléter le rapport commun.
+- [x] A : créer et pousser `feat/optuna-random-forest` ; EDA `notebooks/eda.ipynb` ; `src/optuna_random_forest.py` exécuté avec 30 essais.
+- [x] B : EDA `notebooks/eda_logistic_regression.ipynb` ; `src/optuna_logistic_regression.py` exécuté avec 30 essais sur le serveur MLflow.
+- [x] PR #1 (A) : revue par B, approbation, fusion dans `main`.
+- [ ] PR de B : mise à jour avec `main` (conflit sur ce journal résolu), revue par A, fusion.
+- [ ] Ajouter dans `CONVENTIONS.md` les éléments du run parent (`n_trials`, `best_*`, `best_f1_score`, `best_child_run_id`, `trials.csv`, `f1_by_trial.png` ; `trial_budgets.csv` et `best_f1_by_budget.png` optionnels).
+- [ ] Section 5 : réunir les deux études sur un même serveur MLflow (celui de B, où l'étude LR existe déjà ; lancer seulement le script RF) et les comparer.
+- [ ] Section 6 : choisir le modèle, puis `src/evaluate_final.py --execute-after-comparison` (test + Registry `telco_churn_best_model`) et justifier le choix.
+- [ ] Sections 7 et 8 : README final et rapport commun (captures des revues, fusions, comparaison, résultats Test, registre).

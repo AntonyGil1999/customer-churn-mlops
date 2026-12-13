@@ -1,0 +1,246 @@
+
+# ==========================================
+# ANALYSE EXPLORATOIRE DES DONNEES (EDA)
+# TELCO CUSTOMER CHURN
+# ==========================================
+
+import os
+import pandas as pd
+import numpy as np
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# ==========================================
+# 1. CONFIGURATION
+# ==========================================
+
+DATA_PATH = "data/telco_customer_churn.csv"
+OUTPUT_DIR = "reports/eda"
+
+os.makedirs(OUTPUT_DIR, exist_ok=True)
+
+sns.set_theme(style="whitegrid")
+
+# ==========================================
+# 2. CHARGEMENT DES DONNEES
+# ==========================================
+
+df = pd.read_csv(DATA_PATH)
+
+print("\n========== APERCU DES DONNEES ==========")
+print(df.head())
+
+print("\nDimensions du dataset :", df.shape)
+print("\nTypes des variables :")
+print(df.dtypes)
+
+# Conversion de TotalCharges en numérique
+if "TotalCharges" in df.columns:
+    df["TotalCharges"] = pd.to_numeric(
+        df["TotalCharges"], errors="coerce"
+    )
+
+# ==========================================
+# 3. QUALITE DES DONNEES
+# ==========================================
+
+print("\n========== VALEURS MANQUANTES ==========")
+print(df.isnull().sum())
+
+print("\n========== DOUBLONS ==========")
+print("Nombre de doublons :", df.duplicated().sum())
+
+# Graphique des valeurs manquantes
+missing = df.isnull().sum()
+missing = missing[missing > 0]
+
+if not missing.empty:
+    plt.figure(figsize=(10, 5))
+    missing.sort_values().plot(kind="barh")
+    plt.title("Nombre de valeurs manquantes par variable")
+    plt.xlabel("Nombre de valeurs manquantes")
+    plt.tight_layout()
+    plt.savefig(f"{OUTPUT_DIR}/01_missing_values.png", dpi=300)
+    plt.close()
+
+# ==========================================
+# 4. REPARTITION DE CHURN
+# ==========================================
+
+if "Churn" in df.columns:
+
+    print("\n========== REPARTITION DE CHURN ==========")
+    print(df["Churn"].value_counts())
+    print(df["Churn"].value_counts(normalize=True) * 100)
+
+    plt.figure(figsize=(7, 5))
+    sns.countplot(data=df, x="Churn")
+    plt.title("Répartition des clients selon le Churn")
+    plt.xlabel("Désabonnement")
+    plt.ylabel("Nombre de clients")
+    plt.tight_layout()
+    plt.savefig(f"{OUTPUT_DIR}/02_churn_distribution.png", dpi=300)
+    plt.close()
+
+# ==========================================
+# 5. DISTRIBUTION DES VARIABLES NUMERIQUES
+# ==========================================
+
+numeric_cols = df.select_dtypes(
+    include=np.number
+).columns.tolist()
+
+print("\n========== VARIABLES NUMERIQUES ==========")
+print(df[numeric_cols].describe())
+
+for col in numeric_cols:
+
+    plt.figure(figsize=(7, 5))
+    sns.histplot(df[col].dropna(), kde=True, bins=30)
+    plt.title(f"Distribution de {col}")
+    plt.xlabel(col)
+    plt.ylabel("Nombre de clients")
+    plt.tight_layout()
+    plt.savefig(
+        f"{OUTPUT_DIR}/03_distribution_{col}.png",
+        dpi=300
+    )
+    plt.close()
+
+# ==========================================
+# 6. VARIABLES NUMERIQUES SELON CHURN
+# ==========================================
+
+if "Churn" in df.columns:
+
+    for col in numeric_cols:
+
+        plt.figure(figsize=(7, 5))
+        sns.boxplot(data=df, x="Churn", y=col)
+        plt.title(f"{col} selon le désabonnement")
+        plt.xlabel("Churn")
+        plt.ylabel(col)
+        plt.tight_layout()
+        plt.savefig(
+            f"{OUTPUT_DIR}/04_boxplot_{col}_churn.png",
+            dpi=300
+        )
+        plt.close()
+
+# ==========================================
+# 7. TAUX DE CHURN PAR VARIABLE CATEGORIELLE
+# ==========================================
+
+categorical_cols = df.select_dtypes(
+    include=["object", "category"]
+).columns.tolist()
+
+categorical_cols = [
+    col for col in categorical_cols
+    if col not in ["customerID", "Churn"]
+]
+
+if "Churn" in df.columns:
+
+    for col in categorical_cols:
+
+        churn_rate = (
+            df.groupby(col, dropna=False)["Churn"]
+            .apply(lambda x: (x == "Yes").mean() * 100)
+            .sort_values(ascending=False)
+        )
+
+        plt.figure(figsize=(10, 5))
+        sns.barplot(
+            x=churn_rate.values,
+            y=churn_rate.index.astype(str)
+        )
+
+        plt.title(f"Taux de désabonnement selon {col}")
+        plt.xlabel("Taux de désabonnement (%)")
+        plt.ylabel(col)
+        plt.tight_layout()
+
+        plt.savefig(
+            f"{OUTPUT_DIR}/05_churn_by_{col}.png",
+            dpi=300
+        )
+        plt.close()
+
+# ==========================================
+# 8. MATRICE DE CORRELATION
+# ==========================================
+
+if len(numeric_cols) >= 2:
+
+    correlation = df[numeric_cols].corr()
+
+    plt.figure(figsize=(10, 8))
+    sns.heatmap(
+        correlation,
+        annot=True,
+        cmap="coolwarm",
+        fmt=".2f",
+        square=True
+    )
+
+    plt.title("Matrice de corrélation des variables numériques")
+    plt.tight_layout()
+    plt.savefig(
+        f"{OUTPUT_DIR}/06_correlation_matrix.png",
+        dpi=300
+    )
+    plt.close()
+
+# ==========================================
+# 9. TAUX DE CHURN SELON LE CONTRAT
+# ==========================================
+
+if "Contract" in df.columns and "Churn" in df.columns:
+
+    contract_churn = pd.crosstab(
+        df["Contract"],
+        df["Churn"],
+        normalize="index"
+    ) * 100
+
+    print("\n========== CHURN SELON LE CONTRAT ==========")
+    print(contract_churn)
+
+    contract_churn.plot(
+        kind="bar",
+        stacked=True,
+        figsize=(9, 5)
+    )
+
+    plt.title("Répartition du Churn selon le type de contrat")
+    plt.xlabel("Type de contrat")
+    plt.ylabel("Pourcentage de clients")
+    plt.legend(title="Churn")
+    plt.tight_layout()
+
+    plt.savefig(
+        f"{OUTPUT_DIR}/07_churn_by_contract.png",
+        dpi=300
+    )
+    plt.close()
+
+# ==========================================
+# 10. EXPORT DES STATISTIQUES
+# ==========================================
+
+df.describe(include="all").to_csv(
+    f"{OUTPUT_DIR}/descriptive_statistics.csv"
+)
+
+df.isnull().sum().to_csv(
+    f"{OUTPUT_DIR}/missing_values.csv"
+)
+
+print("\n==========================================")
+print("ANALYSE EXPLORATOIRE TERMINEE")
+print("Les graphiques sont disponibles dans :", OUTPUT_DIR)
+print("==========================================")

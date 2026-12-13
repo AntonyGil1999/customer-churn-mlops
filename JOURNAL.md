@@ -36,7 +36,7 @@ Suivi du TP MLOps : ce qui a été fait, les décisions prises et leur justifica
 
 ### 2026-12-13
 
-- Conclusion EDA reformulée par Yunqi, sans changement du code ni des sorties ; commit `27b6515`.
+- Conclusion EDA faite par Yunqi ; commit `27b6515`.
 - Suivi Optuna et script final : commit `b2899b7`. Cette livraison documentaire constitue le cinquième commit A.
 - Livraison A : budget Optuna réglable (30 essais par défaut), exports de validation et script final préparé.
 - README actualisé : consultation des résultats, port alternatif 5001 et index des captures.

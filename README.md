@@ -2,12 +2,15 @@
 
 Prédiction du désabonnement client (*Customer Churn*) sur le dataset **Telco Customer Churn** (Kaggle), avec optimisation des hyperparamètres par **Optuna** et suivi des expériences avec **MLflow**.
 
-Projet réalisé en binôme dans le cadre du cours *Gestion de projet IA* (Ingé3, 2026/2027).
+Projet réalisé en équipe dans le cadre du cours *Gestion de projet IA* (Ingé3, 2026/2027).
 
 | Étudiant | Modèle | Branche |
 |---|---|---|
 | Étudiant A — [@yunqiii](https://github.com/yunqiii) | Random Forest | `feat/optuna-random-forest` |
 | Étudiant B — [@AntonyGil1999](https://github.com/AntonyGil1999) | Logistic Regression | `feat/optuna-logistic-regression` |
+| Étudiante C — [@MyriDi](https://github.com/MyriDi) | XGBoost | `feat/optuna-xgboost` |
+
+**Modèle retenu : Random Forest** (`trial_12`, F1 de validation 0,6329). Voir [Comparaison des modèles](#comparaison-des-modèles) et [Reproduction du meilleur modèle](#reproduction-du-meilleur-modèle).
 
 ## Structure du dépôt
 
@@ -32,7 +35,7 @@ pip install -r requirements.txt
 
 Télécharger `WA_Fn-UseC_-Telco-Customer-Churn.csv` depuis [Kaggle](https://www.kaggle.com/datasets/blastchar/telco-customer-churn) et le placer dans `data/`.
 
-Le prétraitement est commun aux deux membres du binôme : [src/data_prep.py](src/data_prep.py) (nettoyage, one-hot, normalisation, découpage stratifié 60/20/20 avec `random_state=42`).
+Le prétraitement est commun à tous les membres de l'équipe : [src/data_prep.py](src/data_prep.py) (nettoyage, one-hot, normalisation, découpage stratifié 60/20/20 avec `random_state=42`).
 
 ```python
 from data_prep import get_datasets, get_final_datasets
@@ -74,7 +77,7 @@ mlflow.set_experiment("Telco_Customer_Churn_Optuna")
 1. Cloner le dépôt : `git clone <url-du-depot>`
 2. Créer sa branche : `git checkout -b feat/optuna-<modele>`
 3. Commiter régulièrement, puis pousser : `git push -u origin feat/optuna-<modele>`
-4. Ouvrir une Pull Request vers `main`, la faire relire par le binôme, puis la fusionner.
+4. Ouvrir une Pull Request vers `main`, la faire relire par un autre membre de l'équipe, puis la fusionner (jamais sa propre PR sans revue).
 
 ## Analyse exploratoire
 
@@ -118,37 +121,108 @@ Matrice de confusion sur Validation (lignes = classes réelles, colonnes = préd
 
 Les exports vérifiés sont dans [reports/random_forest](reports/random_forest/), dont [results_validation.json](reports/random_forest/results_validation.json). Ils concernent uniquement Validation, pas le score final sur Test.
 
-## Comparaison des deux modèles
-
-Après revue et fusion des deux scripts, une personne exécute les deux optimisations sur son serveur local, comme décrit dans CONVENTIONS.md. GitHub partage le code, pas les bases MLflow locales. Le choix du modèle se fait sur Validation avant toute évaluation finale sur Test.
-
-## Reproduction et évaluation du modèle final
-
-Le script `src/evaluate_final.py` est préparé pour Random Forest ou Logistic Regression. Il récupère les paramètres d'un run enfant terminé. Par défaut, il affiche seulement la configuration, sans charger les ensembles ni évaluer Test :
+## Optimisation Logistic Regression
 
 ```bash
-python src/evaluate_final.py --source-run-id RUN_ENFANT_CHOISI
+conda activate mlflow-env
+python src/optuna_logistic_regression.py
 ```
 
-Exemple de préparation pour le meilleur essai Random Forest de cette machine :
+Même organisation que Random Forest : run parent `study_LogisticRegression`, 30 enfants `trial_0` à `trial_29`, mêmes métriques et artéfacts (voir [CONVENTIONS.md](CONVENTIONS.md)). Hyperparamètres : `C` (0,001 à 100, échelle logarithmique), `solver` (`lbfgs`, `liblinear`), `class_weight` (`None`, `balanced`), `max_iter=1000`. Le serveur utilisé est `http://127.0.0.1:5000` (constante `TRACKING_URI` en haut du script).
+
+### Résultats Logistic Regression sur Validation
+
+Meilleur essai : **trial_21**, `C` ≈ 0,0175, `solver="lbfgs"`, `class_weight="balanced"`.
+
+| Métrique | Valeur |
+|---|---:|
+| accuracy | 0.758 |
+| precision | 0.530 |
+| recall | 0.781 |
+| f1_score | 0.6314 |
+| roc_auc | 0.835 |
+
+Résultat identique à chaque relance (graines fixes : `random_state=42`, `TPESampler(seed=42)`).
+
+## Comparaison des modèles
+
+Le choix se fait sur le **F1-score de Validation** (classe « churn » minoritaire, 26,5 %), avant toute évaluation sur Test. GitHub partage le code, pas les bases MLflow locales : les études Random Forest et Logistic Regression ont été réunies dans une même interface MLflow en relançant les scripts sur un seul serveur (voir [CONVENTIONS.md](CONVENTIONS.md), section 8).
+
+| Modèle | Meilleur essai | Accuracy | Precision | Recall | F1 | ROC-AUC |
+|---|---|---:|---:|---:|---:|---:|
+| **Random Forest** | `trial_12` | 0.769 | 0.547 | 0.751 | **0.6329** | 0.834 |
+| Logistic Regression | `trial_21` | 0.758 | 0.530 | 0.781 | 0.6314 | 0.835 |
+| XGBoost | `trial_10` | 0.816 | 0.694 | 0.546 | 0.6108 | 0.859 |
+
+La Random Forest est retenue. Son F1 est très proche de celui de la Logistic Regression ; XGBoost a la meilleure accuracy et le meilleur ROC-AUC, mais un recall plus faible : il manque davantage de clients qui partent.
+
+Les chiffres XGBoost proviennent pour l'instant d'un découpage différent de `src/data_prep.py` ; ils sont donc indicatifs, en attendant la mise aux conventions du script XGBoost.
+
+## Reproduction du meilleur modèle
+
+Procédure complète, depuis un clone du dépôt, pour reproduire l'évaluation finale de la Random Forest.
+
+**1. Installer l'environnement et les données** (voir [Installation](#installation) et [Données](#données)) :
 
 ```bash
-python src/evaluate_final.py --source-run-id 699cd6ce2e1740108f2d7b5f2dd03066
+git clone https://github.com/AntonyGil1999/customer-churn-mlops.git
+cd customer-churn-mlops
+conda create -n mlflow-env python=3.12
+conda activate mlflow-env
+pip install -r requirements.txt
+# placer WA_Fn-UseC_-Telco-Customer-Churn.csv dans data/
+python src/data_prep.py      # vérifie le découpage 4 225 / 1 409 / 1 409
 ```
 
-Les identifiants changent si les études sont exécutées sur un autre ordinateur : utiliser l'identifiant local du run choisi.
-
-Uniquement après comparaison avec Logistic Regression et choix commun :
+**2. Lancer le serveur MLflow** dans un premier terminal, depuis la racine du dépôt (la base `mlflow.db` et le dossier `mlartifacts/` y sont créés) :
 
 ```bash
-python src/evaluate_final.py --source-run-id RUN_ENFANT_CHOISI --execute-after-comparison
+conda activate mlflow-env
+mlflow ui --port 5000        # ou --host 127.0.0.1 --port 5001 si le port 5000 est occupé
 ```
 
-Cette commande utilise `get_final_datasets()` : le prétraitement est réajusté sur Train + Validation, puis le modèle est entraîné sur cet ensemble et évalué sur Test. Le run est `final_RandomForest` ou `final_LogisticRegression`, les métriques sont préfixées `test_`, et le registre est `telco_churn_best_model`.
+**3. Lancer l'optimisation** dans un second terminal :
 
-Le modèle sauvegardé attend les colonnes déjà encodées et normalisées par le module commun, et non le CSV brut. Pour reproduire l'évaluation sur le dataset du TP, utiliser ce script avec le même CSV et les versions de `requirements.txt`.
+```bash
+conda activate mlflow-env
+python src/optuna_random_forest.py --n-trials 30          # ajouter --tracking-uri http://127.0.0.1:5001 si besoin
+```
 
-**À compléter après la sélection commune :** algorithme retenu, justification, métriques Test, nom et version dans le registre. Aucun résultat Test Telco n'a été calculé pendant la préparation de cette livraison.
+**4. Choisir le run** : dans l'interface MLflow, expérience `Telco_Customer_Churn_Optuna`, ouvrir le run parent `study_RandomForest`. Le tag `best_child_run_id` donne l'identifiant du meilleur enfant (`trial_12` dans notre étude). Les identifiants sont propres à chaque base MLflow : utiliser celui de sa propre machine.
+
+**5. Vérifier la configuration** sans toucher à Test :
+
+```bash
+python src/evaluate_final.py --source-run-id <best_child_run_id>
+```
+
+**6. Évaluer sur Test et enregistrer le modèle** :
+
+```bash
+python src/evaluate_final.py --source-run-id <best_child_run_id> --execute-after-comparison
+```
+
+Cette commande utilise `get_final_datasets()` : le prétraitement est réajusté sur Train + Validation, le modèle est entraîné sur cet ensemble avec les hyperparamètres du run choisi, puis évalué une seule fois sur Test. Elle crée le run `final_RandomForest` (tags `model_type`, `student`, `phase=final_test`, `source_validation_run_id`), enregistre les métriques `test_*`, le modèle, `roc_curve.png`, `confusion_matrix.png` et `results_final.json`, puis inscrit le modèle dans le **Model Registry** sous le nom `telco_churn_best_model`.
+
+Le modèle sauvegardé attend les colonnes déjà encodées et normalisées par `src/data_prep.py`, et non le CSV brut.
+
+La Random Forest peut donner un résultat très légèrement différent d'un système d'exploitation à l'autre malgré `random_state=42` (F1 de validation 0,6329 sur macOS, 0,6300 sur Windows). Les chiffres de référence sont ceux de l'étude d'origine (macOS).
+
+### Résultats sur Test
+
+*À compléter après l'exécution de l'étape 6.*
+
+| Métrique | Valeur |
+|---|---:|
+| test_accuracy | *à compléter* |
+| test_precision | *à compléter* |
+| test_recall | *à compléter* |
+| test_f1_score | *à compléter* |
+| test_roc_auc | *à compléter* |
+
+- Run final : `final_RandomForest`, identifiant *à compléter*
+- Run source : `trial_12`, identifiant *à compléter*
+- Model Registry : `telco_churn_best_model`, version *à compléter*
 
 ## Conservation des expériences
 

@@ -59,7 +59,7 @@ mlflow ui --host 127.0.0.1 --port 5001
 python src/optuna_random_forest.py --n-trials 30 --tracking-uri http://127.0.0.1:5001
 ```
 
-L'interface du serveur relance le 13 decembre est http://127.0.0.1:5001. Pour consulter les essais existants, ouvrir cette adresse sans relancer l'optimisation. Pour le script final, l'option `--tracking-uri` permet egalement de choisir ce port.
+Par défaut, le serveur MLflow utilise http://127.0.0.1:5000. Si ce port est occupé, utiliser le port 5001 et préciser `--tracking-uri http://127.0.0.1:5001` pour les scripts qui proposent cette option, notamment Random Forest et l'évaluation finale. Pour consulter les essais existants, ouvrir l'adresse du serveur sans relancer l'optimisation.
 
 Dans le code :
 
